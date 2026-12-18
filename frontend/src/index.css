@@ -4,6 +4,7 @@
 
 @layer base {
   :root {
+    color-scheme: light;
     --background: 0 0% 100%;
     --foreground: 222.2 84% 4.9%;
     --card: 0 0% 100%;
@@ -27,24 +28,25 @@
   }
 
   .dark {
-    --background: 222.2 47% 7%;
-    --foreground: 210 40% 98%;
-    --card: 222.2 44% 10%;
-    --card-foreground: 210 40% 98%;
-    --popover: 222.2 44% 10%;
-    --popover-foreground: 210 40% 98%;
+    color-scheme: dark;
+    --background: 222 40% 8%;
+    --foreground: 210 35% 96%;
+    --card: 222 36% 11.5%;
+    --card-foreground: 210 35% 96%;
+    --popover: 222 36% 11.5%;
+    --popover-foreground: 210 35% 96%;
     --primary: 158 64% 45%;
-    --primary-foreground: 222.2 47% 7%;
-    --secondary: 217.2 32.6% 16%;
-    --secondary-foreground: 210 40% 98%;
-    --muted: 217.2 32.6% 15%;
-    --muted-foreground: 215 20.2% 65.1%;
-    --accent: 217.2 32.6% 18%;
-    --accent-foreground: 210 40% 98%;
+    --primary-foreground: 222 47% 8%;
+    --secondary: 217 30% 17%;
+    --secondary-foreground: 210 35% 96%;
+    --muted: 217 30% 15.5%;
+    --muted-foreground: 215 20% 66%;
+    --accent: 217 30% 19%;
+    --accent-foreground: 210 35% 96%;
     --destructive: 0 72% 51%;
     --destructive-foreground: 210 40% 98%;
-    --border: 217.2 32.6% 18%;
-    --input: 217.2 32.6% 20%;
+    --border: 217 28% 19%;
+    --input: 217 28% 21%;
     --ring: 158 64% 45%;
   }
 }
@@ -57,4 +59,17 @@
     @apply bg-background text-foreground;
     font-feature-settings: "rlig" 1, "calt" 1;
   }
+}
+
+html.theme-transition,
+html.theme-transition *,
+html.theme-transition *::before,
+html.theme-transition *::after {
+  transition:
+    background-color 280ms cubic-bezier(0.4, 0, 0.2, 1),
+    border-color 280ms cubic-bezier(0.4, 0, 0.2, 1),
+    color 280ms cubic-bezier(0.4, 0, 0.2, 1),
+    fill 280ms cubic-bezier(0.4, 0, 0.2, 1),
+    stroke 280ms cubic-bezier(0.4, 0, 0.2, 1),
+    box-shadow 280ms cubic-bezier(0.4, 0, 0.2, 1) !important;
 }

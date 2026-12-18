@@ -20,6 +20,7 @@ func NewMonitorHandler(monitorUC *usecase.MonitorUseCase) *MonitorHandler {
 
 type monitorRequest struct {
 	Name            string `json:"name" binding:"required,max=120"`
+	GroupName       string `json:"group_name" binding:"max=80"`
 	URL             string `json:"url" binding:"required,max=2048"`
 	Method          string `json:"method"`
 	ExpectedStatus  int    `json:"expected_status"`
@@ -27,12 +28,14 @@ type monitorRequest struct {
 	TimeoutSeconds  int    `json:"timeout_seconds"`
 	Keyword         string `json:"keyword"`
 	CheckSSL        *bool  `json:"check_ssl"`
+	SSLWarningDays  int    `json:"ssl_warning_days"`
 	IsActive        *bool  `json:"is_active"`
 }
 
 func (r monitorRequest) toInput() usecase.MonitorInput {
 	return usecase.MonitorInput{
 		Name:            r.Name,
+		GroupName:       r.GroupName,
 		URL:             r.URL,
 		Method:          r.Method,
 		ExpectedStatus:  r.ExpectedStatus,
@@ -40,6 +43,7 @@ func (r monitorRequest) toInput() usecase.MonitorInput {
 		TimeoutSeconds:  r.TimeoutSeconds,
 		Keyword:         r.Keyword,
 		CheckSSL:        r.CheckSSL,
+		SSLWarningDays:  r.SSLWarningDays,
 		IsActive:        r.IsActive,
 	}
 }

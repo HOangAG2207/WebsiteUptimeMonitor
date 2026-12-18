@@ -11,6 +11,7 @@ const (
 type Monitor struct {
 	ID                 uint       `json:"id"`
 	Name               string     `json:"name"`
+	GroupName          string     `json:"group_name"`
 	URL                string     `json:"url"`
 	Method             string     `json:"method"`
 	ExpectedStatus     int        `json:"expected_status"`
@@ -18,6 +19,7 @@ type Monitor struct {
 	TimeoutSeconds     int        `json:"timeout_seconds"`
 	Keyword            string     `json:"keyword"`
 	CheckSSL           bool       `json:"check_ssl"`
+	SSLWarningDays     int        `json:"ssl_warning_days"`
 	IsActive           bool       `json:"is_active"`
 	CurrentStatus      string     `json:"current_status"`
 	LastCheckedAt      *time.Time `json:"last_checked_at"`

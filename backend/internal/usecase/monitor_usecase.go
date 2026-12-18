@@ -34,6 +34,7 @@ func NewMonitorUseCase(
 
 type MonitorInput struct {
 	Name            string
+	GroupName       string
 	URL             string
 	Method          string
 	ExpectedStatus  int
@@ -41,6 +42,7 @@ type MonitorInput struct {
 	TimeoutSeconds  int
 	Keyword         string
 	CheckSSL        *bool
+	SSLWarningDays  int
 	IsActive        *bool
 }
 
@@ -48,6 +50,11 @@ func normalizeMonitorInput(in *MonitorInput) error {
 	in.Name = strings.TrimSpace(in.Name)
 	if in.Name == "" || len(in.Name) > 120 {
 		return fmt.Errorf("%w: name is required (max 120 chars)", domain.ErrInvalidInput)
+	}
+
+	in.GroupName = strings.TrimSpace(in.GroupName)
+	if len(in.GroupName) > 80 {
+		return fmt.Errorf("%w: group_name must be at most 80 chars", domain.ErrInvalidInput)
 	}
 
 	rawURL := strings.TrimSpace(in.URL)
@@ -71,6 +78,9 @@ func normalizeMonitorInput(in *MonitorInput) error {
 	}
 	if in.TimeoutSeconds < 1 || in.TimeoutSeconds > 60 {
 		in.TimeoutSeconds = 10
+	}
+	if in.SSLWarningDays < 1 || in.SSLWarningDays > 365 {
+		in.SSLWarningDays = 14
 	}
 	in.Keyword = strings.TrimSpace(in.Keyword)
 	return nil
@@ -143,6 +153,7 @@ func (u *MonitorUseCase) Create(ctx context.Context, actorID uint, input Monitor
 
 	monitor := &entity.Monitor{
 		Name:            input.Name,
+		GroupName:       input.GroupName,
 		URL:             input.URL,
 		Method:          input.Method,
 		ExpectedStatus:  input.ExpectedStatus,
@@ -150,6 +161,7 @@ func (u *MonitorUseCase) Create(ctx context.Context, actorID uint, input Monitor
 		TimeoutSeconds:  input.TimeoutSeconds,
 		Keyword:         input.Keyword,
 		CheckSSL:        checkSSL,
+		SSLWarningDays:  input.SSLWarningDays,
 		IsActive:        isActive,
 		CurrentStatus:   entity.StatusPending,
 		CreatedBy:       &actorID,
@@ -177,12 +189,14 @@ func (u *MonitorUseCase) Update(ctx context.Context, id uint, input MonitorInput
 	}
 
 	monitor.Name = input.Name
+	monitor.GroupName = input.GroupName
 	monitor.URL = input.URL
 	monitor.Method = input.Method
 	monitor.ExpectedStatus = input.ExpectedStatus
 	monitor.IntervalSeconds = input.IntervalSeconds
 	monitor.TimeoutSeconds = input.TimeoutSeconds
 	monitor.Keyword = input.Keyword
+	monitor.SSLWarningDays = input.SSLWarningDays
 	if input.CheckSSL != nil {
 		monitor.CheckSSL = *input.CheckSSL
 	}

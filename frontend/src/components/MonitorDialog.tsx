@@ -10,17 +10,20 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
+import { useLocale } from "@/context/LocaleContext";
 import type { Monitor, MonitorFormValues } from "@/types";
 
 interface MonitorDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   initial?: Monitor | null;
+  existingGroups?: string[];
   onSubmit: (values: MonitorFormValues) => Promise<void>;
 }
 
 const DEFAULT_FORM: MonitorFormValues = {
   name: "",
+  group_name: "",
   url: "https://",
   method: "GET",
   expected_status: 200,
@@ -28,10 +31,18 @@ const DEFAULT_FORM: MonitorFormValues = {
   timeout_seconds: 10,
   keyword: "",
   check_ssl: true,
+  ssl_warning_days: 14,
   is_active: true,
 };
 
-export function MonitorDialog({ open, onOpenChange, initial, onSubmit }: MonitorDialogProps) {
+export function MonitorDialog({
+  open,
+  onOpenChange,
+  initial,
+  existingGroups = [],
+  onSubmit,
+}: MonitorDialogProps) {
+  const { t } = useLocale();
   const [form, setForm] = useState<MonitorFormValues>(DEFAULT_FORM);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
@@ -42,6 +53,7 @@ export function MonitorDialog({ open, onOpenChange, initial, onSubmit }: Monitor
       if (initial) {
         setForm({
           name: initial.name,
+          group_name: initial.group_name || "",
           url: initial.url,
           method: initial.method,
           expected_status: initial.expected_status,
@@ -49,6 +61,7 @@ export function MonitorDialog({ open, onOpenChange, initial, onSubmit }: Monitor
           timeout_seconds: initial.timeout_seconds,
           keyword: initial.keyword || "",
           check_ssl: initial.check_ssl,
+          ssl_warning_days: initial.ssl_warning_days > 0 ? initial.ssl_warning_days : 14,
           is_active: initial.is_active,
         });
       } else {
@@ -65,7 +78,7 @@ export function MonitorDialog({ open, onOpenChange, initial, onSubmit }: Monitor
       await onSubmit(form);
       onOpenChange(false);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Có lỗi xảy ra");
+      setError(err instanceof Error ? err.message : t("common.errorGeneric"));
     } finally {
       setSaving(false);
     }
@@ -73,35 +86,54 @@ export function MonitorDialog({ open, onOpenChange, initial, onSubmit }: Monitor
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
+      <DialogContent className="max-w-xl max-h-[90vh] overflow-y-auto">
         <DialogHeader>
-          <DialogTitle>{initial ? "Chỉnh sửa Monitor" : "Thêm Website theo dõi mới"}</DialogTitle>
-          <DialogDescription>
-            Cấu hình URL, chu kỳ kiểm tra, chứng chỉ SSL và từ khóa nội dung.
-          </DialogDescription>
+          <DialogTitle>
+            {initial ? t("monitorDialog.editTitle") : t("monitorDialog.addTitle")}
+          </DialogTitle>
+          <DialogDescription>{t("monitorDialog.description")}</DialogDescription>
         </DialogHeader>
 
-        <form onSubmit={handleSubmit} className="space-y-5 mt-2">
+        <form onSubmit={handleSubmit} className="space-y-4 mt-1">
           {error && (
-            <div className="rounded-lg border border-red-500/40 bg-red-500/10 px-4 py-3 text-base text-red-400">
+            <div className="rounded-lg border border-red-500/40 bg-red-500/10 px-3 py-2 text-sm text-red-400">
               {error}
             </div>
           )}
 
-          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
-            <div className="space-y-2 sm:col-span-2">
-              <Label htmlFor="m-name">Tên hiển thị *</Label>
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <div className="space-y-1.5">
+              <Label htmlFor="m-name">{t("monitorDialog.nameLabel")}</Label>
               <Input
                 id="m-name"
                 required
-                placeholder="VD: Cổng thông tin nội bộ"
+                placeholder={t("monitorDialog.namePlaceholder")}
                 value={form.name}
                 onChange={(e) => setForm({ ...form, name: e.target.value })}
               />
             </div>
 
+            <div className="space-y-1.5">
+              <Label htmlFor="m-group">{t("monitorDialog.groupLabel")}</Label>
+              <Input
+                id="m-group"
+                list="monitor-groups-list"
+                maxLength={80}
+                placeholder={t("monitorDialog.groupPlaceholder")}
+                value={form.group_name}
+                onChange={(e) => setForm({ ...form, group_name: e.target.value })}
+              />
+              {existingGroups.length > 0 && (
+                <datalist id="monitor-groups-list">
+                  {existingGroups.map((g) => (
+                    <option key={g} value={g} />
+                  ))}
+                </datalist>
+              )}
+            </div>
+
             <div className="space-y-1.5 sm:col-span-2">
-              <Label htmlFor="m-url">URL trang web *</Label>
+              <Label htmlFor="m-url">{t("monitorDialog.urlLabel")}</Label>
               <Input
                 id="m-url"
                 required
@@ -113,14 +145,14 @@ export function MonitorDialog({ open, onOpenChange, initial, onSubmit }: Monitor
             </div>
 
             <div className="space-y-1.5">
-              <Label htmlFor="m-method">HTTP Method</Label>
+              <Label htmlFor="m-method">{t("monitorDialog.methodLabel")}</Label>
               <select
                 id="m-method"
                 value={form.method}
                 onChange={(e) =>
                   setForm({ ...form, method: e.target.value as "GET" | "HEAD" | "POST" })
                 }
-                className="flex h-11 w-full rounded-lg border border-input bg-background px-3.5 py-2 text-base shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                className="flex h-10 w-full rounded-lg border border-input bg-background px-3 py-1.5 text-sm shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               >
                 <option value="GET">GET</option>
                 <option value="HEAD">HEAD</option>
@@ -129,7 +161,7 @@ export function MonitorDialog({ open, onOpenChange, initial, onSubmit }: Monitor
             </div>
 
             <div className="space-y-1.5">
-              <Label htmlFor="m-status">HTTP Status kỳ vọng</Label>
+              <Label htmlFor="m-status">{t("monitorDialog.expectedStatusLabel")}</Label>
               <Input
                 id="m-status"
                 type="number"
@@ -143,7 +175,7 @@ export function MonitorDialog({ open, onOpenChange, initial, onSubmit }: Monitor
             </div>
 
             <div className="space-y-1.5">
-              <Label htmlFor="m-interval">Chu kỳ kiểm tra (giây, tối thiểu 15)</Label>
+              <Label htmlFor="m-interval">{t("monitorDialog.intervalLabel")}</Label>
               <Input
                 id="m-interval"
                 type="number"
@@ -157,7 +189,7 @@ export function MonitorDialog({ open, onOpenChange, initial, onSubmit }: Monitor
             </div>
 
             <div className="space-y-1.5">
-              <Label htmlFor="m-timeout">Timeout (giây)</Label>
+              <Label htmlFor="m-timeout">{t("monitorDialog.timeoutLabel")}</Label>
               <Input
                 id="m-timeout"
                 type="number"
@@ -171,22 +203,22 @@ export function MonitorDialog({ open, onOpenChange, initial, onSubmit }: Monitor
             </div>
 
             <div className="space-y-1.5 sm:col-span-2">
-              <Label htmlFor="m-keyword">Từ khóa khớp nội dung (tùy chọn)</Label>
+              <Label htmlFor="m-keyword">{t("monitorDialog.keywordLabel")}</Label>
               <Input
                 id="m-keyword"
-                placeholder="VD: OK hoặc tên thương hiệu phải xuất hiện trong HTML/JSON"
+                placeholder={t("monitorDialog.keywordPlaceholder")}
                 value={form.keyword}
                 onChange={(e) => setForm({ ...form, keyword: e.target.value })}
               />
             </div>
           </div>
 
-          <div className="flex flex-col gap-4 rounded-xl border p-4">
+          <div className="flex flex-col gap-3 rounded-lg border p-3.5">
             <div className="flex items-center justify-between gap-4">
               <div>
-                <p className="text-base font-medium">Kiểm tra chứng chỉ SSL</p>
-                <p className="text-sm text-muted-foreground">
-                  Theo dõi ngày hết hạn TLS/SSL với các địa chỉ HTTPS
+                <p className="text-sm font-medium">{t("monitorDialog.checkSslTitle")}</p>
+                <p className="text-xs text-muted-foreground">
+                  {t("monitorDialog.checkSslDesc")}
                 </p>
               </div>
               <Switch
@@ -195,11 +227,38 @@ export function MonitorDialog({ open, onOpenChange, initial, onSubmit }: Monitor
               />
             </div>
 
-            <div className="flex items-center justify-between gap-4 border-t pt-4">
+            {form.check_ssl && (
+              <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between border-t pt-3">
+                <div>
+                  <Label htmlFor="m-ssl-warn" className="text-sm font-medium">
+                    {t("monitorDialog.sslWarningDaysLabel")}
+                  </Label>
+                  <p className="text-xs text-muted-foreground">
+                    {t("monitorDialog.sslWarningDaysHint")}
+                  </p>
+                </div>
+                <Input
+                  id="m-ssl-warn"
+                  type="number"
+                  min={1}
+                  max={365}
+                  className="w-full sm:w-28"
+                  value={form.ssl_warning_days}
+                  onChange={(e) =>
+                    setForm({
+                      ...form,
+                      ssl_warning_days: Math.max(1, Math.min(365, Number(e.target.value) || 14)),
+                    })
+                  }
+                />
+              </div>
+            )}
+
+            <div className="flex items-center justify-between gap-4 border-t pt-3">
               <div>
-                <p className="text-base font-medium">Kích hoạt giám sát ngay</p>
-                <p className="text-sm text-muted-foreground">
-                  Tắt tùy chọn này nếu muốn lưu ở trạng thái tạm dừng
+                <p className="text-sm font-medium">{t("monitorDialog.activeTitle")}</p>
+                <p className="text-xs text-muted-foreground">
+                  {t("monitorDialog.activeDesc")}
                 </p>
               </div>
               <Switch
@@ -209,12 +268,16 @@ export function MonitorDialog({ open, onOpenChange, initial, onSubmit }: Monitor
             </div>
           </div>
 
-          <div className="flex justify-end gap-3 pt-2">
+          <div className="flex justify-end gap-2 pt-2">
             <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
-              Hủy
+              {t("common.cancel")}
             </Button>
             <Button type="submit" disabled={saving}>
-              {saving ? "Đang lưu..." : initial ? "Lưu thay đổi" : "Tạo Monitor"}
+              {saving
+                ? t("monitorDialog.saving")
+                : initial
+                ? t("monitorDialog.saveChanges")
+                : t("monitorDialog.createMonitor")}
             </Button>
           </div>
         </form>

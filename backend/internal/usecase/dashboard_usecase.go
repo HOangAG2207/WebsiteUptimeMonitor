@@ -56,7 +56,11 @@ func (u *DashboardUseCase) Summary(ctx context.Context) (*entity.DashboardSummar
 			latencySum += m.LastResponseTimeMs
 			latencyCount++
 		}
-		if m.CheckSSL && m.SSLDaysLeft != nil && *m.SSLDaysLeft <= 14 {
+		warnDays := m.SSLWarningDays
+		if warnDays <= 0 {
+			warnDays = 14
+		}
+		if m.CheckSSL && m.SSLDaysLeft != nil && *m.SSLDaysLeft <= warnDays {
 			summary.SSLExpiringSoonCount++
 		}
 	}

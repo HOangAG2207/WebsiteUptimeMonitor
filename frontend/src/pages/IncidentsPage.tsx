@@ -6,9 +6,11 @@ import type { Incident } from "@/types";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
+import { useLocale } from "@/context/LocaleContext";
 import { formatDateTime, formatDuration } from "@/lib/utils";
 
 export function IncidentsPage() {
+  const { locale, t } = useLocale();
   const [incidents, setIncidents] = useState<Incident[]>([]);
   const [status, setStatus] = useState<"all" | "ongoing" | "resolved">("all");
   const [loading, setLoading] = useState(true);
@@ -28,21 +30,19 @@ export function IncidentsPage() {
   }, [load]);
 
   return (
-    <div className="space-y-7">
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <div className="space-y-1">
-          <h1 className="text-3xl font-bold tracking-tight">Lịch sử sự cố (Incidents)</h1>
-          <p className="text-base text-muted-foreground">
-            Theo dõi toàn bộ các đợt gián đoạn hoạt động và thời gian phục hồi của các website.
-          </p>
+    <div className="space-y-5 sm:space-y-6">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div className="space-y-0.5">
+          <h1 className="text-xl sm:text-2xl font-bold tracking-tight">{t("incidents.title")}</h1>
+          <p className="text-sm text-muted-foreground">{t("incidents.subtitle")}</p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex flex-wrap items-center gap-1.5">
           {(["all", "ongoing", "resolved"] as const).map((key) => {
             const labels = {
-              all: "Tất cả",
-              ongoing: "Đang diễn ra",
-              resolved: "Đã khắc phục",
+              all: t("incidents.filterAll"),
+              ongoing: t("incidents.filterOngoing"),
+              resolved: t("incidents.filterResolved"),
             };
             return (
               <Button
@@ -55,60 +55,63 @@ export function IncidentsPage() {
               </Button>
             );
           })}
-          <Button size="icon" variant="outline" onClick={load} title="Làm mới">
-            <RefreshCw className="h-5 w-5" />
+          <Button size="icon" variant="outline" onClick={load} title={t("common.refresh")}>
+            <RefreshCw className="h-4 w-4" />
           </Button>
         </div>
       </div>
 
       {loading ? (
         <Card>
-          <CardContent className="py-14 text-center text-base text-muted-foreground">
-            Đang tải danh sách sự cố...
+          <CardContent className="py-12 text-center text-sm text-muted-foreground">
+            {t("incidents.loading")}
           </CardContent>
         </Card>
       ) : incidents.length === 0 ? (
         <Card>
-          <CardContent className="py-14 text-center space-y-3">
-            <CheckCircle2 className="mx-auto h-10 w-10 text-emerald-500" />
-            <p className="text-base text-muted-foreground">
-              Không có sự cố nào trong bộ lọc này. Hệ thống đang hoạt động ổn định!
-            </p>
+          <CardContent className="py-12 text-center space-y-2.5">
+            <CheckCircle2 className="mx-auto h-8 w-8 text-emerald-500" />
+            <p className="text-sm text-muted-foreground">{t("incidents.empty")}</p>
           </CardContent>
         </Card>
       ) : (
-        <div className="space-y-4">
+        <div className="space-y-3">
           {incidents.map((inc) => (
             <Card key={inc.id}>
-              <CardContent className="p-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-                <div className="space-y-1.5">
-                  <div className="flex flex-wrap items-center gap-2.5">
+              <CardContent className="p-4 flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between">
+                <div className="space-y-1 min-w-0">
+                  <div className="flex flex-wrap items-center gap-2">
                     {inc.status === "ongoing" ? (
                       <Badge variant="destructive">
-                        <AlertTriangle className="h-3.5 w-3.5" /> Đang diễn ra
+                        <AlertTriangle className="h-3 w-3" /> {t("detail.ongoing")}
                       </Badge>
                     ) : (
-                      <Badge variant="success">Đã khắc phục</Badge>
+                      <Badge variant="success">{t("detail.resolved")}</Badge>
                     )}
                     <Link
                       to={`/monitors/${inc.monitor_id}`}
-                      className="text-lg font-semibold hover:text-primary transition-colors"
+                      className="text-base font-semibold hover:text-primary transition-colors"
                     >
                       {inc.monitor?.name || `Monitor #${inc.monitor_id}`}
                     </Link>
                     {inc.monitor?.url && (
-                      <span className="text-sm text-muted-foreground">{inc.monitor.url}</span>
+                      <span className="text-xs text-muted-foreground break-all sm:break-normal">
+                        {inc.monitor.url}
+                      </span>
                     )}
                   </div>
-                  <p className="text-base text-red-400">{inc.cause || "Không thể kết nối"}</p>
-                  <p className="text-sm text-muted-foreground">
-                    Bắt đầu: {formatDateTime(inc.started_at)}
-                    {inc.resolved_at ? ` • Khắc phục: ${formatDateTime(inc.resolved_at)}` : ""}
+                  <p className="text-sm text-red-400 break-words">{inc.cause || t("common.cannotConnect")}</p>
+                  <p className="text-xs text-muted-foreground">
+                    {t("incidents.startedAt", { time: formatDateTime(inc.started_at, locale) })}
+                    {inc.resolved_at
+                      ? t("incidents.resolvedAt", { time: formatDateTime(inc.resolved_at, locale) })
+                      : ""}
                   </p>
                 </div>
 
-                <div className="text-sm font-mono text-muted-foreground whitespace-nowrap">
-                  Thời lượng: <strong className="text-foreground">{formatDuration(inc.duration_seconds)}</strong>
+                <div className="text-xs font-mono text-muted-foreground whitespace-nowrap">
+                  {t("common.duration")}:{" "}
+                  <strong className="text-foreground">{formatDuration(inc.duration_seconds)}</strong>
                 </div>
               </CardContent>
             </Card>

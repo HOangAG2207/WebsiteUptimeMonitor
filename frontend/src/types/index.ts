@@ -17,6 +17,7 @@ export interface HeartbeatPoint {
 export interface Monitor {
   id: number;
   name: string;
+  group_name: string;
   url: string;
   method: "GET" | "HEAD" | "POST";
   expected_status: number;
@@ -24,6 +25,7 @@ export interface Monitor {
   timeout_seconds: number;
   keyword: string;
   check_ssl: boolean;
+  ssl_warning_days: number;
   is_active: boolean;
   current_status: "up" | "down" | "pending";
   last_checked_at: string | null;
@@ -41,6 +43,7 @@ export interface Monitor {
 
 export interface MonitorFormValues {
   name: string;
+  group_name: string;
   url: string;
   method: "GET" | "HEAD" | "POST";
   expected_status: number;
@@ -48,6 +51,7 @@ export interface MonitorFormValues {
   timeout_seconds: number;
   keyword: string;
   check_ssl: boolean;
+  ssl_warning_days: number;
   is_active: boolean;
 }
 

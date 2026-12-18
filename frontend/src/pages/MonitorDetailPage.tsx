@@ -5,6 +5,7 @@ import {
   CheckCircle2,
   Clock,
   ExternalLink,
+  Folder,
   Lock,
   RefreshCw,
   SearchCode,
@@ -25,10 +26,12 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { formatDateTime, formatDuration } from "@/lib/utils";
+import { useLocale } from "@/context/LocaleContext";
+import { formatDateTime, formatDuration, getSSLStatus } from "@/lib/utils";
 
 export function MonitorDetailPage() {
   const { id } = useParams<{ id: string }>();
+  const { locale, t } = useLocale();
   const monitorId = Number(id);
 
   const [monitor, setMonitor] = useState<Monitor | null>(null);
@@ -74,26 +77,29 @@ export function MonitorDetailPage() {
   };
 
   if (loading) {
-    return <div className="py-16 text-center text-base text-muted-foreground">Đang tải chi tiết...</div>;
+    return <div className="py-16 text-center text-base text-muted-foreground">{t("detail.loading")}</div>;
   }
 
   if (!monitor) {
     return (
       <div className="py-16 text-center space-y-4">
-        <p className="text-base text-muted-foreground">Không tìm thấy monitor.</p>
+        <p className="text-base text-muted-foreground">{t("detail.notFound")}</p>
         <Button variant="outline" asChild>
-          <Link to="/">Quay lại Tổng quan</Link>
+          <Link to="/">{t("detail.backToDashboard")}</Link>
         </Button>
       </div>
     );
   }
 
+  const dateLocale = locale === "en" ? "en-US" : "vi-VN";
+  const warnDays = monitor.ssl_warning_days > 0 ? monitor.ssl_warning_days : 14;
+  const sslStatus = getSSLStatus(monitor.check_ssl, monitor.ssl_days_left, warnDays);
   const chartData = (stats?.series ?? []).map((pt) => {
     const d = new Date(pt.timestamp);
     const label =
       range === "24h"
-        ? d.toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit" })
-        : d.toLocaleDateString("vi-VN", { day: "2-digit", month: "2-digit" });
+        ? d.toLocaleTimeString(dateLocale, { hour: "2-digit", minute: "2-digit" })
+        : d.toLocaleDateString(dateLocale, { day: "2-digit", month: "2-digit" });
     return {
       ...pt,
       label,
@@ -101,118 +107,188 @@ export function MonitorDetailPage() {
   });
 
   return (
-    <div className="space-y-7">
+    <div className="space-y-5 sm:space-y-6">
       {/* Top Bar */}
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <div className="space-y-1.5">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div className="space-y-1 min-w-0">
           <Link
             to="/"
-            className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground"
+            className="inline-flex items-center gap-1 text-xs sm:text-sm text-muted-foreground hover:text-foreground"
           >
-            <ArrowLeft className="h-4 w-4" /> Quay lại Tổng quan
+            <ArrowLeft className="h-3.5 w-3.5" /> {t("detail.backToDashboard")}
           </Link>
-          <div className="flex flex-wrap items-center gap-3">
-            <h1 className="text-3xl font-bold tracking-tight">{monitor.name}</h1>
+          <div className="flex flex-wrap items-center gap-2">
+            <h1 className="text-xl sm:text-2xl font-bold tracking-tight break-words">{monitor.name}</h1>
             {!monitor.is_active ? (
-              <Badge variant="secondary">Tạm dừng</Badge>
+              <Badge variant="secondary">{t("common.paused")}</Badge>
             ) : monitor.current_status === "up" ? (
-              <Badge variant="success">UP</Badge>
+              <Badge variant="success">{t("common.up")}</Badge>
             ) : monitor.current_status === "down" ? (
-              <Badge variant="destructive">DOWN</Badge>
+              <Badge variant="destructive">{t("common.down")}</Badge>
             ) : (
-              <Badge variant="warning">Đang chờ</Badge>
+              <Badge variant="warning">{t("common.pending")}</Badge>
+            )}
+            {monitor.group_name?.trim() && (
+              <Badge variant="secondary" className="text-xs">
+                <Folder className="h-3 w-3" />
+                {monitor.group_name}
+              </Badge>
             )}
           </div>
           <a
             href={monitor.url}
             target="_blank"
             rel="noreferrer"
-            className="inline-flex items-center gap-1.5 text-base text-muted-foreground hover:text-foreground"
+            className="inline-flex items-center gap-1 text-xs sm:text-sm text-muted-foreground hover:text-foreground break-all sm:break-normal"
           >
-            {monitor.method} {monitor.url}
-            <ExternalLink className="h-4 w-4" />
+            <span>{monitor.method} {monitor.url}</span>
+            <ExternalLink className="h-3.5 w-3.5 shrink-0" />
           </a>
         </div>
 
-        <Button onClick={handleCheckNow} disabled={checking}>
-          <RefreshCw className={`h-5 w-5 ${checking ? "animate-spin" : ""}`} />
-          Kiểm tra ngay
+        <Button size="sm" onClick={handleCheckNow} disabled={checking} className="self-start sm:self-auto shrink-0">
+          <RefreshCw className={`h-4 w-4 ${checking ? "animate-spin" : ""}`} />
+          {t("detail.checkNow")}
         </Button>
       </div>
 
       {/* Timeframe Switcher */}
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <h2 className="text-base font-medium text-muted-foreground">Thống kê hiệu năng & Uptime</h2>
-        <Tabs value={range} onValueChange={(v) => setRange(v as "24h" | "7d" | "30d")}>
-          <TabsList>
-            <TabsTrigger value="24h">24 giờ</TabsTrigger>
-            <TabsTrigger value="7d">7 ngày</TabsTrigger>
-            <TabsTrigger value="30d">30 ngày</TabsTrigger>
+      <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between">
+        <h2 className="text-sm font-medium text-muted-foreground">{t("detail.statsHeading")}</h2>
+        <Tabs value={range} onValueChange={(v) => setRange(v as "24h" | "7d" | "30d")} className="w-full sm:w-auto">
+          <TabsList className="w-full sm:w-auto">
+            <TabsTrigger value="24h" className="flex-1 sm:flex-initial">{t("detail.range24h")}</TabsTrigger>
+            <TabsTrigger value="7d" className="flex-1 sm:flex-initial">{t("detail.range7d")}</TabsTrigger>
+            <TabsTrigger value="30d" className="flex-1 sm:flex-initial">{t("detail.range30d")}</TabsTrigger>
           </TabsList>
         </Tabs>
       </div>
 
       {/* Stat Cards */}
-      <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-4">
         <Card>
-          <CardContent className="p-5">
-            <div className="flex items-center justify-between text-sm font-medium text-muted-foreground">
-              <span>Tỷ lệ Uptime ({range})</span>
-              <CheckCircle2 className="h-5 w-5 text-emerald-500" />
+          <CardContent className="p-4">
+            <div className="flex items-center justify-between text-xs sm:text-sm font-medium text-muted-foreground">
+              <span>{t("detail.uptimeRate", { range })}</span>
+              <CheckCircle2 className="h-4 w-4 text-emerald-500 shrink-0" />
             </div>
-            <div className="mt-3 text-3xl font-bold">
+            <div className="mt-2 text-xl sm:text-2xl font-bold">
               {stats ? `${stats.uptime_percentage.toFixed(2)}%` : "—"}
             </div>
-            <p className="mt-1.5 text-sm text-muted-foreground">
-              {stats?.up_checks ?? 0} UP / {stats?.down_checks ?? 0} DOWN ({stats?.total_checks ?? 0}{" "}
-              lượt)
+            <p className="mt-1 text-xs text-muted-foreground">
+              {t("detail.checksSummary", {
+                up: stats?.up_checks ?? 0,
+                down: stats?.down_checks ?? 0,
+                total: stats?.total_checks ?? 0,
+              })}
             </p>
           </CardContent>
         </Card>
 
         <Card>
-          <CardContent className="p-5">
-            <div className="flex items-center justify-between text-sm font-medium text-muted-foreground">
-              <span>Thời gian phản hồi ({range})</span>
-              <Clock className="h-5 w-5 text-sky-400" />
+          <CardContent className="p-4">
+            <div className="flex items-center justify-between text-xs sm:text-sm font-medium text-muted-foreground">
+              <span>{t("detail.responseTime", { range })}</span>
+              <Clock className="h-4 w-4 text-sky-400 shrink-0" />
             </div>
-            <div className="mt-3 text-3xl font-bold">{stats?.avg_response_ms ?? 0} ms</div>
-            <p className="mt-1.5 text-sm text-muted-foreground">
-              Min {stats?.min_response_ms ?? 0} ms • Max {stats?.max_response_ms ?? 0} ms
+            <div className="mt-2 text-xl sm:text-2xl font-bold">{stats?.avg_response_ms ?? 0} ms</div>
+            <p className="mt-1 text-xs text-muted-foreground">
+              {t("detail.minMax", {
+                min: stats?.min_response_ms ?? 0,
+                max: stats?.max_response_ms ?? 0,
+              })}
             </p>
           </CardContent>
         </Card>
 
-        <Card>
-          <CardContent className="p-5">
-            <div className="flex items-center justify-between text-sm font-medium text-muted-foreground">
-              <span>Chứng chỉ SSL</span>
-              <Lock className="h-5 w-5 text-amber-400" />
+        <Card
+          className={
+            sslStatus === "expired"
+              ? "border-red-500/40"
+              : sslStatus === "warning"
+              ? "border-amber-500/40"
+              : sslStatus === "valid"
+              ? "border-emerald-500/30"
+              : undefined
+          }
+        >
+          <CardContent className="p-4">
+            <div className="flex items-center justify-between text-xs sm:text-sm font-medium text-muted-foreground">
+              <span>{t("detail.sslCert")}</span>
+              <Lock
+                className={`h-4 w-4 shrink-0 ${
+                  sslStatus === "expired"
+                    ? "text-red-500"
+                    : sslStatus === "warning"
+                    ? "text-amber-500"
+                    : sslStatus === "valid"
+                    ? "text-emerald-500"
+                    : "text-muted-foreground"
+                }`}
+              />
             </div>
-            <div className="mt-3 text-3xl font-bold">
-              {monitor.check_ssl && monitor.ssl_days_left !== null
-                ? `${monitor.ssl_days_left} ngày`
-                : "Không bật / HTTP"}
+            <div className="mt-2 flex flex-wrap items-center gap-2">
+              <span
+                className={`text-xl sm:text-2xl font-bold ${
+                  sslStatus === "expired"
+                    ? "text-red-500 dark:text-red-400"
+                    : sslStatus === "warning"
+                    ? "text-amber-500 dark:text-amber-400"
+                    : sslStatus === "valid"
+                    ? "text-emerald-600 dark:text-emerald-400"
+                    : ""
+                }`}
+              >
+                {monitor.check_ssl && monitor.ssl_days_left !== null
+                  ? sslStatus === "expired"
+                    ? t("detail.sslStatusExpired")
+                    : t("detail.daysLeft", { days: monitor.ssl_days_left })
+                  : t("detail.sslDisabled")}
+              </span>
+              {sslStatus !== "none" && (
+                <Badge
+                  variant={
+                    sslStatus === "expired"
+                      ? "destructive"
+                      : sslStatus === "warning"
+                      ? "warning"
+                      : "success"
+                  }
+                  className="text-[11px] px-2 py-0.5"
+                >
+                  {sslStatus === "expired"
+                    ? t("detail.sslStatusExpired")
+                    : sslStatus === "warning"
+                    ? t("detail.sslStatusExpiring")
+                    : t("detail.sslStatusValid")}
+                </Badge>
+              )}
             </div>
-            <p className="mt-1.5 text-sm text-muted-foreground truncate">
+            <p className="mt-1 text-xs text-muted-foreground truncate">
               {monitor.ssl_expiry_at
-                ? `Hết hạn: ${new Date(monitor.ssl_expiry_at).toLocaleDateString("vi-VN")} (${monitor.ssl_issuer || "TLS"})`
-                : "Chưa có thông tin SSL"}
+                ? `${t("detail.sslExpires", {
+                    date: new Date(monitor.ssl_expiry_at).toLocaleDateString(dateLocale),
+                    issuer: monitor.ssl_issuer || "TLS",
+                  })} • ${t("detail.sslWarnThreshold", { days: warnDays })}`
+                : t("detail.sslNoInfo")}
             </p>
           </CardContent>
         </Card>
 
         <Card>
-          <CardContent className="p-5">
-            <div className="flex items-center justify-between text-sm font-medium text-muted-foreground">
-              <span>Kiểm tra từ khóa</span>
-              <SearchCode className="h-5 w-5 text-primary" />
+          <CardContent className="p-4">
+            <div className="flex items-center justify-between text-xs sm:text-sm font-medium text-muted-foreground">
+              <span>{t("detail.keywordCheck")}</span>
+              <SearchCode className="h-4 w-4 text-primary shrink-0" />
             </div>
-            <div className="mt-3 text-xl font-semibold truncate">
-              {monitor.keyword ? `"${monitor.keyword}"` : "Không cấu hình"}
+            <div className="mt-2 text-base sm:text-lg font-semibold truncate">
+              {monitor.keyword ? `"${monitor.keyword}"` : t("detail.notConfigured")}
             </div>
-            <p className="mt-1.5 text-sm text-muted-foreground">
-              HTTP kỳ vọng: {monitor.expected_status} • Chu kỳ {monitor.interval_seconds}s
+            <p className="mt-1 text-xs text-muted-foreground">
+              {t("detail.expectedHttpInterval", {
+                status: monitor.expected_status,
+                interval: monitor.interval_seconds,
+              })}
             </p>
           </CardContent>
         </Card>
@@ -221,18 +297,18 @@ export function MonitorDetailPage() {
       {/* Response Time Chart */}
       <Card>
         <CardHeader>
-          <CardTitle className="text-lg">Biểu đồ thời gian phản hồi (ms)</CardTitle>
-          <CardDescription>Độ trễ trung bình theo khung thời gian ({range})</CardDescription>
+          <CardTitle className="text-base">{t("detail.chartTitle")}</CardTitle>
+          <CardDescription>{t("detail.chartDesc", { range })}</CardDescription>
         </CardHeader>
         <CardContent>
           {chartData.length === 0 ? (
-            <div className="py-14 text-center text-base text-muted-foreground">
-              Chưa có đủ dữ liệu kiểm tra trong khoảng {range}.
+            <div className="py-12 text-center text-sm text-muted-foreground">
+              {t("detail.chartNoData", { range })}
             </div>
           ) : (
-            <div className="h-80 w-full">
+            <div className="h-60 sm:h-72 w-full">
               <ResponsiveContainer width="100%" height="100%">
-                <AreaChart data={chartData} margin={{ top: 10, right: 16, left: 0, bottom: 0 }}>
+                <AreaChart data={chartData} margin={{ top: 8, right: 12, left: 0, bottom: 0 }}>
                   <defs>
                     <linearGradient id="latencyGrad" x1="0" y1="0" x2="0" y2="1">
                       <stop offset="5%" stopColor="#10b981" stopOpacity={0.35} />
@@ -240,26 +316,26 @@ export function MonitorDetailPage() {
                     </linearGradient>
                   </defs>
                   <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
-                  <XAxis dataKey="label" tick={{ fontSize: 13, fill: "hsl(var(--muted-foreground))" }} />
+                  <XAxis dataKey="label" tick={{ fontSize: 12, fill: "hsl(var(--muted-foreground))" }} />
                   <YAxis
-                    tick={{ fontSize: 13, fill: "hsl(var(--muted-foreground))" }}
+                    tick={{ fontSize: 12, fill: "hsl(var(--muted-foreground))" }}
                     unit="ms"
-                    width={68}
+                    width={60}
                   />
                   <Tooltip
                     contentStyle={{
                       backgroundColor: "hsl(var(--card))",
                       borderColor: "hsl(var(--border))",
-                      borderRadius: "10px",
-                      fontSize: "14px",
+                      borderRadius: "8px",
+                      fontSize: "13px",
                     }}
                   />
                   <Area
                     type="monotone"
                     dataKey="avg_response_ms"
-                    name="Độ trễ TB (ms)"
+                    name={t("detail.chartSeriesName")}
                     stroke="#10b981"
-                    strokeWidth={2.5}
+                    strokeWidth={2}
                     fillOpacity={1}
                     fill="url(#latencyGrad)"
                   />
@@ -273,34 +349,37 @@ export function MonitorDetailPage() {
       {/* Monitor Incidents */}
       <Card>
         <CardHeader>
-          <CardTitle className="text-lg">Lịch sử sự cố của trang web</CardTitle>
+          <CardTitle className="text-base">{t("detail.incidentsTitle")}</CardTitle>
         </CardHeader>
         <CardContent>
           {incidents.length === 0 ? (
-            <p className="text-base text-muted-foreground">Chưa ghi nhận sự cố nào.</p>
+            <p className="text-sm text-muted-foreground">{t("detail.noIncidents")}</p>
           ) : (
-            <div className="space-y-3">
+            <div className="space-y-2.5">
               {incidents.map((inc) => (
                 <div
                   key={inc.id}
-                  className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between rounded-xl border p-4 text-base"
+                  className="flex flex-col gap-1.5 sm:flex-row sm:items-center sm:justify-between rounded-lg border p-3.5 text-sm"
                 >
-                  <div className="space-y-1">
-                    <div className="flex flex-wrap items-center gap-2.5">
+                  <div className="space-y-1 min-w-0">
+                    <div className="flex flex-wrap items-center gap-2">
                       {inc.status === "ongoing" ? (
-                        <Badge variant="destructive">Đang diễn ra</Badge>
+                        <Badge variant="destructive">{t("detail.ongoing")}</Badge>
                       ) : (
-                        <Badge variant="success">Đã khắc phục</Badge>
+                        <Badge variant="success">{t("detail.resolved")}</Badge>
                       )}
-                      <span className="font-medium">{inc.cause || "Không thể kết nối"}</span>
+                      <span className="font-medium break-words">{inc.cause || t("common.cannotConnect")}</span>
                     </div>
-                    <p className="text-sm text-muted-foreground">
-                      Bắt đầu: {formatDateTime(inc.started_at)}
-                      {inc.resolved_at ? ` • Phục hồi: ${formatDateTime(inc.resolved_at)}` : ""}
+                    <p className="text-xs text-muted-foreground">
+                      {t("detail.startedAt", { time: formatDateTime(inc.started_at, locale) })}
+                      {inc.resolved_at
+                        ? t("detail.recoveredAt", { time: formatDateTime(inc.resolved_at, locale) })
+                        : ""}
                     </p>
                   </div>
-                  <span className="text-sm font-mono text-muted-foreground">
-                    Thời lượng: <strong className="text-foreground">{formatDuration(inc.duration_seconds)}</strong>
+                  <span className="text-xs font-mono text-muted-foreground whitespace-nowrap">
+                    {t("common.duration")}:{" "}
+                    <strong className="text-foreground">{formatDuration(inc.duration_seconds)}</strong>
                   </span>
                 </div>
               ))}
@@ -312,48 +391,48 @@ export function MonitorDetailPage() {
       {/* Recent Check Logs */}
       <Card>
         <CardHeader>
-          <CardTitle className="text-lg">Nhật ký kiểm tra gần nhất (50 lượt)</CardTitle>
+          <CardTitle className="text-base">{t("detail.logsTitle")}</CardTitle>
         </CardHeader>
         <CardContent>
-          <div className="overflow-x-auto">
-            <table className="w-full text-base">
+          <div className="overflow-x-auto -mx-2 px-2">
+            <table className="w-full min-w-[600px] text-sm">
               <thead>
-                <tr className="border-b text-left text-sm text-muted-foreground">
-                  <th className="pb-3 pr-4">Trạng thái</th>
-                  <th className="pb-3 pr-4">Thời điểm</th>
-                  <th className="pb-3 pr-4">HTTP</th>
-                  <th className="pb-3 pr-4">Latency</th>
-                  <th className="pb-3 pr-4">Keyword</th>
-                  <th className="pb-3">Ghi chú / Lỗi</th>
+                <tr className="border-b text-left text-xs text-muted-foreground">
+                  <th className="pb-2.5 pr-4">{t("detail.colStatus")}</th>
+                  <th className="pb-2.5 pr-4">{t("detail.colTime")}</th>
+                  <th className="pb-2.5 pr-4">{t("detail.colHttp")}</th>
+                  <th className="pb-2.5 pr-4">{t("detail.colLatency")}</th>
+                  <th className="pb-2.5 pr-4">{t("detail.colKeyword")}</th>
+                  <th className="pb-2.5">{t("detail.colNote")}</th>
                 </tr>
               </thead>
               <tbody className="divide-y">
                 {checks.map((c) => (
                   <tr key={c.id} className="hover:bg-muted/30">
-                    <td className="py-3 pr-4">
+                    <td className="py-2.5 pr-4">
                       {c.status === "up" ? (
-                        <span className="inline-flex items-center gap-1.5 text-emerald-400 font-medium text-sm">
-                          <CheckCircle2 className="h-4 w-4" /> UP
+                        <span className="inline-flex items-center gap-1 text-emerald-500 dark:text-emerald-400 font-medium text-xs sm:text-sm">
+                          <CheckCircle2 className="h-3.5 w-3.5" /> UP
                         </span>
                       ) : (
-                        <span className="inline-flex items-center gap-1.5 text-red-400 font-medium text-sm">
-                          <XCircle className="h-4 w-4" /> DOWN
+                        <span className="inline-flex items-center gap-1 text-red-500 dark:text-red-400 font-medium text-xs sm:text-sm">
+                          <XCircle className="h-3.5 w-3.5" /> DOWN
                         </span>
                       )}
                     </td>
-                    <td className="py-3 pr-4 text-sm text-muted-foreground whitespace-nowrap">
-                      {formatDateTime(c.checked_at)}
+                    <td className="py-2.5 pr-4 text-xs text-muted-foreground whitespace-nowrap">
+                      {formatDateTime(c.checked_at, locale)}
                     </td>
-                    <td className="py-3 pr-4 font-mono text-sm">{c.status_code || "—"}</td>
-                    <td className="py-3 pr-4 font-mono text-sm">{c.response_time_ms} ms</td>
-                    <td className="py-3 pr-4 text-sm">
+                    <td className="py-2.5 pr-4 font-mono text-xs">{c.status_code || "—"}</td>
+                    <td className="py-2.5 pr-4 font-mono text-xs">{c.response_time_ms} ms</td>
+                    <td className="py-2.5 pr-4 text-xs">
                       {c.keyword_matched === null
                         ? "—"
                         : c.keyword_matched
-                        ? "Khớp"
-                        : "Không khớp"}
+                        ? t("detail.keywordMatched")
+                        : t("detail.keywordNotMatched")}
                     </td>
-                    <td className="py-3 text-sm text-red-400 max-w-md truncate">
+                    <td className="py-2.5 text-xs text-red-400 max-w-md truncate">
                       {c.error_message || "—"}
                     </td>
                   </tr>

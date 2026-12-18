@@ -1,5 +1,7 @@
 import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 import { AuthProvider, useAuth } from "@/context/AuthContext";
+import { LocaleProvider, useLocale } from "@/context/LocaleContext";
+import { ThemeProvider } from "@/context/ThemeContext";
 import { Layout } from "@/components/Layout";
 import { LoginPage } from "@/pages/LoginPage";
 import { DashboardPage } from "@/pages/DashboardPage";
@@ -9,11 +11,12 @@ import { SettingsPage } from "@/pages/SettingsPage";
 
 function AppRoutes() {
   const { user, loading } = useAuth();
+  const { t } = useLocale();
 
   if (loading) {
     return (
-      <div className="flex min-h-screen items-center justify-center text-sm text-muted-foreground">
-        Đang tải phiên đăng nhập...
+      <div className="flex min-h-screen items-center justify-center text-base text-muted-foreground">
+        {t("app.loadingSession")}
       </div>
     );
   }
@@ -43,9 +46,13 @@ function AppRoutes() {
 export default function App() {
   return (
     <BrowserRouter>
-      <AuthProvider>
-        <AppRoutes />
-      </AuthProvider>
+      <ThemeProvider>
+        <LocaleProvider>
+          <AuthProvider>
+            <AppRoutes />
+          </AuthProvider>
+        </LocaleProvider>
+      </ThemeProvider>
     </BrowserRouter>
   );
 }

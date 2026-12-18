@@ -33,6 +33,7 @@ func (m *UserModel) toEntity() entity.User {
 type MonitorModel struct {
 	ID                 uint       `gorm:"primaryKey"`
 	Name               string     `gorm:"size:120;not null"`
+	GroupName          string     `gorm:"size:80;default:'';index"`
 	URL                string     `gorm:"size:2048;not null"`
 	Method             string     `gorm:"size:10;not null;default:'GET'"`
 	ExpectedStatus     int        `gorm:"not null;default:200"`
@@ -40,6 +41,7 @@ type MonitorModel struct {
 	TimeoutSeconds     int        `gorm:"not null;default:10"`
 	Keyword            string     `gorm:"size:255;default:''"`
 	CheckSSL           bool       `gorm:"not null;default:true"`
+	SSLWarningDays     int        `gorm:"not null;default:14"`
 	IsActive           bool       `gorm:"not null;default:true"`
 	CurrentStatus      string     `gorm:"size:20;not null;default:'pending'"`
 	LastCheckedAt      *time.Time
@@ -57,9 +59,14 @@ type MonitorModel struct {
 func (MonitorModel) TableName() string { return "monitors" }
 
 func (m *MonitorModel) toEntity() entity.Monitor {
+	warnDays := m.SSLWarningDays
+	if warnDays <= 0 {
+		warnDays = 14
+	}
 	return entity.Monitor{
 		ID:                 m.ID,
 		Name:               m.Name,
+		GroupName:          m.GroupName,
 		URL:                m.URL,
 		Method:             m.Method,
 		ExpectedStatus:     m.ExpectedStatus,
@@ -67,6 +74,7 @@ func (m *MonitorModel) toEntity() entity.Monitor {
 		TimeoutSeconds:     m.TimeoutSeconds,
 		Keyword:            m.Keyword,
 		CheckSSL:           m.CheckSSL,
+		SSLWarningDays:     warnDays,
 		IsActive:           m.IsActive,
 		CurrentStatus:      m.CurrentStatus,
 		LastCheckedAt:      m.LastCheckedAt,
@@ -83,9 +91,14 @@ func (m *MonitorModel) toEntity() entity.Monitor {
 }
 
 func monitorFromEntity(e *entity.Monitor) MonitorModel {
+	warnDays := e.SSLWarningDays
+	if warnDays <= 0 {
+		warnDays = 14
+	}
 	return MonitorModel{
 		ID:                 e.ID,
 		Name:               e.Name,
+		GroupName:          e.GroupName,
 		URL:                e.URL,
 		Method:             e.Method,
 		ExpectedStatus:     e.ExpectedStatus,
@@ -93,6 +106,7 @@ func monitorFromEntity(e *entity.Monitor) MonitorModel {
 		TimeoutSeconds:     e.TimeoutSeconds,
 		Keyword:            e.Keyword,
 		CheckSSL:           e.CheckSSL,
+		SSLWarningDays:     warnDays,
 		IsActive:           e.IsActive,
 		CurrentStatus:      e.CurrentStatus,
 		LastCheckedAt:      e.LastCheckedAt,

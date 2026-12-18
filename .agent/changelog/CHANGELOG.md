@@ -2,6 +2,60 @@
 
 Mọi phân tích, quyết định kiến trúc và thay đổi mã nguồn trong dự án đều được ghi nhận tại đây.
 
+## [2026-12-18] — Phân nhóm Website, Màu trạng thái SSL & Cảnh báo SSL tùy chỉnh số ngày
+
+### Thay đổi Backend (`backend/`)
+- Bổ sung `group_name` (nhóm trang web, tối đa 80 ký tự, có index) và `ssl_warning_days` (số ngày cảnh báo SSL trước khi hết hạn, 1–365, mặc định 14) trên các tầng: [monitor.go](../../backend/internal/domain/entity/monitor.go), [models.go](../../backend/internal/infrastructure/persistence/postgres/models.go), [monitor_usecase.go](../../backend/internal/usecase/monitor_usecase.go), [monitor_handler.go](../../backend/internal/delivery/http/handler/monitor_handler.go).
+- Cập nhật [dashboard_usecase.go](../../backend/internal/usecase/dashboard_usecase.go) tính `ssl_expiring_soon_count` dựa theo ngưỡng `ssl_warning_days` riêng của từng monitor.
+
+### Thay đổi Frontend (`frontend/`)
+- Cập nhật [MonitorDialog.tsx](../../frontend/src/components/MonitorDialog.tsx) thêm ô **Nhóm trang web** (gợi ý tự động các nhóm hiện có qua `<datalist>`) và ô **Cảnh báo SSL trước (ngày)** khi bật kiểm tra SSL.
+- Cập nhật [DashboardPage.tsx](../../frontend/src/pages/DashboardPage.tsx) & [MonitorDetailPage.tsx](../../frontend/src/pages/MonitorDetailPage.tsx):
+  - Hiển thị phân nhóm trang web cùng bộ lọc nhóm và bộ lọc **SSL cảnh báo**.
+  - Màu trạng thái SSL rõ ràng: **Xanh lá** (An toàn), **Vàng/Cam** (Sắp hết hạn ≤ ngưỡng ngày), **Đỏ** (Đã hết hạn).
+  - Thêm banner cảnh báo màu vàng trên Dashboard khi có website sắp/đã hết hạn SSL.
+
+## [2026-12-18] — Dropdown tài khoản (Đổi mật khẩu & Đăng xuất), Locale Dropdown & Sửa `tsconfig`
+
+### Thay đổi Frontend (`frontend/`)
+- **Dropdown tài khoản góc trên bên phải**:
+  - Tạo [ChangePasswordDialog.tsx](../../frontend/src/components/ChangePasswordDialog.tsx) cho phép đổi mật khẩu nhanh từ bất kỳ trang nào.
+  - Cập nhật [Layout.tsx](../../frontend/src/components/Layout.tsx) gom thông tin tài khoản, nút **Đổi mật khẩu** và nút **Đăng xuất** (màu đỏ) vào dropdown menu gọn gàng.
+- **Locale Dropdown mở rộng nhiều ngôn ngữ**:
+  - Bổ sung danh sách `LOCALE_OPTIONS` trong [i18n.ts](../../frontend/src/lib/i18n.ts) và thiết kế lại [LocaleSwitcher.tsx](../../frontend/src/components/LocaleSwitcher.tsx) thành menu dropdown (biểu tượng Globe + mã ngôn ngữ + danh sách tên bản địa có dấu chọn).
+- **Sửa cảnh báo TypeScript 6/7**: Gỡ bỏ `baseUrl` (đã deprecated) trong [tsconfig.json](../../frontend/tsconfig.json) và [tsconfig.app.json](../../frontend/tsconfig.app.json), giữ nguyên `paths: { "@/*": ["./src/*"] }`.
+
+## [2026-12-18] — Cập nhật Logo thương hiệu mới (`logo.png`)
+
+### Thay đổi Frontend (`frontend/`)
+- Sao chép [logo.png](../../logo.png) vào [frontend/public/logo.png](../../frontend/public/logo.png) để làm favicon trong [frontend/index.html](../../frontend/index.html) và hiển thị qua [BrandLogo.tsx](../../frontend/src/components/BrandLogo.tsx) trên thanh điều hướng [Layout.tsx](../../frontend/src/components/Layout.tsx) và trang [LoginPage.tsx](../../frontend/src/pages/LoginPage.tsx).
+
+## [2026-12-18] — Tối ưu Dark Mode mượt hơn, cân đối kích thước UI & rà soát Responsive
+
+### Thay đổi Frontend (`frontend/src/`)
+- **Dark Mode mượt hơn**:
+  - Thêm hiệu ứng chuyển màu 280ms (`html.theme-transition` trong [index.css](../../frontend/src/index.css) kích hoạt tạm thời qua [ThemeContext.tsx](../../frontend/src/context/ThemeContext.tsx) khi bấm nút đổi theme), bổ sung `color-scheme: light/dark` và tinh chỉnh bảng màu `.dark` dịu mắt hơn.
+  - Bổ sung nút đổi theme ngay trên trang [LoginPage.tsx](../../frontend/src/pages/LoginPage.tsx).
+- **Cân đối lại kích thước UI**: Thu gọn các thành phần từ mức quá lớn về mức vừa vặn (`Button` `h-10`/`h-9`, `Input` `h-10`, `Badge` `text-xs`, `Layout` `max-w-7xl` & header `h-14`, `HeartbeatBar` `h-6 w-1.5 sm:h-7 sm:w-2`, tiêu đề trang `text-xl sm:text-2xl`).
+- **Rà soát Responsive**:
+  - `DialogContent` dùng `w-[calc(100vw-2rem)]` để không sát mép màn hình mobile.
+  - `DashboardPage`: Lưới KPI `grid-cols-2 sm:grid-cols-3 lg:grid-cols-5`, thanh `HeartbeatBar` có `overflow-x-auto` tránh vỡ khung mobile, thẻ monitor tách dòng gọn gàng trên `< lg`.
+  - `MonitorDetailPage`: Thanh chọn khung thời gian (`24h/7d/30d`) giãn đều trên mobile, bảng nhật ký dùng `min-w-[600px]` trong khung cuộn ngang, URL tự ngắt dòng không tràn khung.
+
+## [2026-12-18] — Lưu trạng thái Dark/Light Mode qua `localStorage`
+
+### Thay đổi Frontend (`frontend/`)
+- Tạo [ThemeContext.tsx](../../frontend/src/context/ThemeContext.tsx) lưu trạng thái `dark` / `light` vào `localStorage` (`uptime_monitor_theme`) và bọc ứng dụng trong [App.tsx](../../frontend/src/App.tsx).
+- Thêm script khởi tạo sớm trong [index.html](../../frontend/index.html) để áp dụng đúng theme trước khi render (tránh nhấp nháy giao diện khi tải lại trang).
+- Cập nhật [Layout.tsx](../../frontend/src/components/Layout.tsx) sử dụng `useTheme()`.
+
+## [2026-12-18] — Hỗ trợ đa ngôn ngữ (Locale `vi` / `en`, mặc định `vi`)
+
+### Thay đổi Frontend (`frontend/src/`)
+- Tạo từ điển đa ngôn ngữ [i18n.ts](../../frontend/src/lib/i18n.ts) hỗ trợ đầy đủ tiếng Việt (`vi`) và tiếng Anh (`en`) cùng [LocaleContext.tsx](../../frontend/src/context/LocaleContext.tsx) (mặc định `vi`, lưu tùy chọn vào `localStorage`, đồng bộ `document.documentElement.lang`).
+- Tạo nút chuyển đổi ngôn ngữ [LocaleSwitcher.tsx](../../frontend/src/components/LocaleSwitcher.tsx) (`VI | EN`) và gắn trên thanh điều hướng [Layout.tsx](../../frontend/src/components/Layout.tsx) cũng như trang [LoginPage.tsx](../../frontend/src/pages/LoginPage.tsx).
+- Cập nhật [utils.ts](../../frontend/src/lib/utils.ts) (`formatRelativeTime`, `formatDateTime`) và kết nối bản dịch trên toàn bộ các trang/thành phần (`App`, `DashboardPage`, `MonitorDetailPage`, `IncidentsPage`, `SettingsPage`, `MonitorDialog`, `HeartbeatBar`).
+
 ## [2026-12-18] — Nâng kích thước giao diện (UI Scale & Readability)
 
 ### Thay đổi Frontend (`frontend/src/`)
