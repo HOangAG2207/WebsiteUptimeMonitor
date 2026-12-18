@@ -28,16 +28,16 @@ export function IncidentsPage() {
   }, [load]);
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight">Lịch sử sự cố (Incidents)</h1>
-          <p className="text-sm text-muted-foreground">
+    <div className="space-y-7">
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+        <div className="space-y-1">
+          <h1 className="text-3xl font-bold tracking-tight">Lịch sử sự cố (Incidents)</h1>
+          <p className="text-base text-muted-foreground">
             Theo dõi toàn bộ các đợt gián đoạn hoạt động và thời gian phục hồi của các website.
           </p>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           {(["all", "ongoing", "resolved"] as const).map((key) => {
             const labels = {
               all: "Tất cả",
@@ -55,59 +55,59 @@ export function IncidentsPage() {
               </Button>
             );
           })}
-          <Button size="sm" variant="outline" onClick={load}>
-            <RefreshCw className="h-4 w-4" />
+          <Button size="icon" variant="outline" onClick={load} title="Làm mới">
+            <RefreshCw className="h-5 w-5" />
           </Button>
         </div>
       </div>
 
       {loading ? (
         <Card>
-          <CardContent className="py-12 text-center text-sm text-muted-foreground">
+          <CardContent className="py-14 text-center text-base text-muted-foreground">
             Đang tải danh sách sự cố...
           </CardContent>
         </Card>
       ) : incidents.length === 0 ? (
         <Card>
-          <CardContent className="py-12 text-center space-y-2">
-            <CheckCircle2 className="mx-auto h-8 w-8 text-emerald-500" />
-            <p className="text-sm text-muted-foreground">
+          <CardContent className="py-14 text-center space-y-3">
+            <CheckCircle2 className="mx-auto h-10 w-10 text-emerald-500" />
+            <p className="text-base text-muted-foreground">
               Không có sự cố nào trong bộ lọc này. Hệ thống đang hoạt động ổn định!
             </p>
           </CardContent>
         </Card>
       ) : (
-        <div className="space-y-3">
+        <div className="space-y-4">
           {incidents.map((inc) => (
             <Card key={inc.id}>
-              <CardContent className="p-4 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-                <div className="space-y-1">
-                  <div className="flex flex-wrap items-center gap-2">
+              <CardContent className="p-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                <div className="space-y-1.5">
+                  <div className="flex flex-wrap items-center gap-2.5">
                     {inc.status === "ongoing" ? (
                       <Badge variant="destructive">
-                        <AlertTriangle className="h-3 w-3" /> Đang diễn ra
+                        <AlertTriangle className="h-3.5 w-3.5" /> Đang diễn ra
                       </Badge>
                     ) : (
                       <Badge variant="success">Đã khắc phục</Badge>
                     )}
                     <Link
                       to={`/monitors/${inc.monitor_id}`}
-                      className="font-semibold hover:text-primary transition-colors"
+                      className="text-lg font-semibold hover:text-primary transition-colors"
                     >
                       {inc.monitor?.name || `Monitor #${inc.monitor_id}`}
                     </Link>
                     {inc.monitor?.url && (
-                      <span className="text-xs text-muted-foreground">{inc.monitor.url}</span>
+                      <span className="text-sm text-muted-foreground">{inc.monitor.url}</span>
                     )}
                   </div>
-                  <p className="text-sm text-red-400">{inc.cause || "Không thể kết nối"}</p>
-                  <p className="text-xs text-muted-foreground">
+                  <p className="text-base text-red-400">{inc.cause || "Không thể kết nối"}</p>
+                  <p className="text-sm text-muted-foreground">
                     Bắt đầu: {formatDateTime(inc.started_at)}
                     {inc.resolved_at ? ` • Khắc phục: ${formatDateTime(inc.resolved_at)}` : ""}
                   </p>
                 </div>
 
-                <div className="text-xs font-mono text-muted-foreground whitespace-nowrap">
+                <div className="text-sm font-mono text-muted-foreground whitespace-nowrap">
                   Thời lượng: <strong className="text-foreground">{formatDuration(inc.duration_seconds)}</strong>
                 </div>
               </CardContent>

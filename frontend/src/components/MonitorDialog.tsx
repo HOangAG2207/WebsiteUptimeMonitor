@@ -73,7 +73,7 @@ export function MonitorDialog({ open, onOpenChange, initial, onSubmit }: Monitor
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-xl max-h-[90vh] overflow-y-auto">
+      <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle>{initial ? "Chỉnh sửa Monitor" : "Thêm Website theo dõi mới"}</DialogTitle>
           <DialogDescription>
@@ -81,15 +81,15 @@ export function MonitorDialog({ open, onOpenChange, initial, onSubmit }: Monitor
           </DialogDescription>
         </DialogHeader>
 
-        <form onSubmit={handleSubmit} className="space-y-4 mt-2">
+        <form onSubmit={handleSubmit} className="space-y-5 mt-2">
           {error && (
-            <div className="rounded-md border border-red-500/40 bg-red-500/10 px-3 py-2 text-sm text-red-400">
+            <div className="rounded-lg border border-red-500/40 bg-red-500/10 px-4 py-3 text-base text-red-400">
               {error}
             </div>
           )}
 
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            <div className="space-y-1.5 sm:col-span-2">
+          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
+            <div className="space-y-2 sm:col-span-2">
               <Label htmlFor="m-name">Tên hiển thị *</Label>
               <Input
                 id="m-name"
@@ -120,7 +120,7 @@ export function MonitorDialog({ open, onOpenChange, initial, onSubmit }: Monitor
                 onChange={(e) =>
                   setForm({ ...form, method: e.target.value as "GET" | "HEAD" | "POST" })
                 }
-                className="flex h-9 w-full rounded-md border border-input bg-background px-3 py-1 text-sm shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                className="flex h-11 w-full rounded-lg border border-input bg-background px-3.5 py-2 text-base shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               >
                 <option value="GET">GET</option>
                 <option value="HEAD">HEAD</option>
@@ -181,11 +181,11 @@ export function MonitorDialog({ open, onOpenChange, initial, onSubmit }: Monitor
             </div>
           </div>
 
-          <div className="flex flex-col gap-3 rounded-lg border p-3.5">
-            <div className="flex items-center justify-between">
+          <div className="flex flex-col gap-4 rounded-xl border p-4">
+            <div className="flex items-center justify-between gap-4">
               <div>
-                <p className="text-sm font-medium">Kiểm tra chứng chỉ SSL</p>
-                <p className="text-xs text-muted-foreground">
+                <p className="text-base font-medium">Kiểm tra chứng chỉ SSL</p>
+                <p className="text-sm text-muted-foreground">
                   Theo dõi ngày hết hạn TLS/SSL với các địa chỉ HTTPS
                 </p>
               </div>
@@ -195,10 +195,10 @@ export function MonitorDialog({ open, onOpenChange, initial, onSubmit }: Monitor
               />
             </div>
 
-            <div className="flex items-center justify-between border-t pt-3">
+            <div className="flex items-center justify-between gap-4 border-t pt-4">
               <div>
-                <p className="text-sm font-medium">Kích hoạt giám sát ngay</p>
-                <p className="text-xs text-muted-foreground">
+                <p className="text-base font-medium">Kích hoạt giám sát ngay</p>
+                <p className="text-sm text-muted-foreground">
                   Tắt tùy chọn này nếu muốn lưu ở trạng thái tạm dừng
                 </p>
               </div>
@@ -209,7 +209,7 @@ export function MonitorDialog({ open, onOpenChange, initial, onSubmit }: Monitor
             </div>
           </div>
 
-          <div className="flex justify-end gap-2 pt-2">
+          <div className="flex justify-end gap-3 pt-2">
             <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
               Hủy
             </Button>

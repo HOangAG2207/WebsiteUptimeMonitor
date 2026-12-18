@@ -2,6 +2,13 @@
 
 Mọi phân tích, quyết định kiến trúc và thay đổi mã nguồn trong dự án đều được ghi nhận tại đây.
 
+## [2026-12-18] — Nâng kích thước giao diện (UI Scale & Readability)
+
+### Thay đổi Frontend (`frontend/src/`)
+- Nâng kích thước đồng bộ toàn bộ bộ thành phần UI nền tảng (`components/ui/`): `Button` (`h-11`, `text-base`), `Input` (`h-11`, `text-base`), `Label` (`text-base`), `Badge` (`px-3 py-1`, `text-sm`), `Card` (`p-6`, `text-xl`/`text-base`), `Dialog` (`p-7`, `text-xl`), `Switch` (`h-6 w-11`), `Tabs` (`h-11`, `text-base`).
+- Mở rộng khung bố cục `Layout.tsx` (`max-w-[1440px]`, thanh header `h-16`, logo/nav/icon to rõ hơn), tăng kích thước thanh `HeartbeatBar.tsx` (`h-8 w-2.5`) và `MonitorDialog.tsx` (`max-w-2xl`).
+- Cập nhật cỡ chữ, khoảng đệm, biểu tượng, biểu đồ (`h-80`, trục `13px`, tooltip `14px`) và bảng nhật ký trên cả 5 trang: `DashboardPage`, `MonitorDetailPage`, `IncidentsPage`, `SettingsPage`, `LoginPage`.
+
 ## [2026-12-18] — Docker hóa toàn bộ hệ thống (Full-stack Docker Compose)
 
 ### Thay đổi hạ tầng & Triển khai

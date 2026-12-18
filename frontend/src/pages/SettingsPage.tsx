@@ -95,29 +95,29 @@ export function SettingsPage() {
   };
 
   return (
-    <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold tracking-tight">Tài khoản & Quản trị nội bộ</h1>
-        <p className="text-sm text-muted-foreground">
+    <div className="space-y-7">
+      <div className="space-y-1">
+        <h1 className="text-3xl font-bold tracking-tight">Tài khoản & Quản trị nội bộ</h1>
+        <p className="text-base text-muted-foreground">
           Đổi mật khẩu cá nhân và quản lý danh sách người dùng được phép truy cập hệ thống.
         </p>
       </div>
 
       {/* Change Password */}
-      <Card className="max-w-xl">
+      <Card className="max-w-2xl">
         <CardHeader>
-          <CardTitle className="flex items-center gap-2 text-base">
-            <KeyRound className="h-4 w-4 text-primary" /> Đổi mật khẩu
+          <CardTitle className="flex items-center gap-2.5 text-lg">
+            <KeyRound className="h-5 w-5 text-primary" /> Đổi mật khẩu
           </CardTitle>
           <CardDescription>
             Đang đăng nhập với tài khoản <strong>{user?.username}</strong> ({user?.email})
           </CardDescription>
         </CardHeader>
         <CardContent>
-          <form onSubmit={handleChangePassword} className="space-y-4">
+          <form onSubmit={handleChangePassword} className="space-y-5">
             {pwMsg && (
               <div
-                className={`rounded-md border px-3 py-2 text-sm ${
+                className={`rounded-lg border px-4 py-3 text-base ${
                   pwMsg.type === "ok"
                     ? "border-emerald-500/40 bg-emerald-500/10 text-emerald-400"
                     : "border-red-500/40 bg-red-500/10 text-red-400"
@@ -126,7 +126,7 @@ export function SettingsPage() {
                 {pwMsg.text}
               </div>
             )}
-            <div className="space-y-1.5">
+            <div className="space-y-2">
               <Label htmlFor="cur-pw">Mật khẩu hiện tại</Label>
               <Input
                 id="cur-pw"
@@ -136,7 +136,7 @@ export function SettingsPage() {
                 onChange={(e) => setCurrentPassword(e.target.value)}
               />
             </div>
-            <div className="space-y-1.5">
+            <div className="space-y-2">
               <Label htmlFor="new-pw">Mật khẩu mới (tối thiểu 6 ký tự)</Label>
               <Input
                 id="new-pw"
@@ -159,16 +159,16 @@ export function SettingsPage() {
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
           <Card>
             <CardHeader>
-              <CardTitle className="flex items-center gap-2 text-base">
-                <UserPlus className="h-4 w-4 text-primary" /> Tạo tài khoản nội bộ
+              <CardTitle className="flex items-center gap-2.5 text-lg">
+                <UserPlus className="h-5 w-5 text-primary" /> Tạo tài khoản nội bộ
               </CardTitle>
               <CardDescription>Chỉ Admin mới có quyền thêm tài khoản mới.</CardDescription>
             </CardHeader>
             <CardContent>
-              <form onSubmit={handleCreateUser} className="space-y-3">
+              <form onSubmit={handleCreateUser} className="space-y-4">
                 {userMsg && (
                   <div
-                    className={`rounded-md border px-3 py-2 text-sm ${
+                    className={`rounded-lg border px-4 py-3 text-base ${
                       userMsg.type === "ok"
                         ? "border-emerald-500/40 bg-emerald-500/10 text-emerald-400"
                         : "border-red-500/40 bg-red-500/10 text-red-400"
@@ -177,7 +177,7 @@ export function SettingsPage() {
                     {userMsg.text}
                   </div>
                 )}
-                <div className="space-y-1.5">
+                <div className="space-y-2">
                   <Label htmlFor="u-name">Username</Label>
                   <Input
                     id="u-name"
@@ -187,7 +187,7 @@ export function SettingsPage() {
                     onChange={(e) => setNewUsername(e.target.value)}
                   />
                 </div>
-                <div className="space-y-1.5">
+                <div className="space-y-2">
                   <Label htmlFor="u-email">Email</Label>
                   <Input
                     id="u-email"
@@ -197,7 +197,7 @@ export function SettingsPage() {
                     onChange={(e) => setNewEmail(e.target.value)}
                   />
                 </div>
-                <div className="space-y-1.5">
+                <div className="space-y-2">
                   <Label htmlFor="u-pw">Mật khẩu ban đầu</Label>
                   <Input
                     id="u-pw"
@@ -208,13 +208,13 @@ export function SettingsPage() {
                     onChange={(e) => setNewUserPassword(e.target.value)}
                   />
                 </div>
-                <div className="space-y-1.5">
+                <div className="space-y-2">
                   <Label htmlFor="u-role">Vai trò</Label>
                   <select
                     id="u-role"
                     value={newRole}
                     onChange={(e) => setNewRole(e.target.value as "member" | "admin")}
-                    className="flex h-9 w-full rounded-md border border-input bg-background px-3 py-1 text-sm"
+                    className="flex h-11 w-full rounded-lg border border-input bg-background px-3.5 py-2 text-base"
                   >
                     <option value="member">Member</option>
                     <option value="admin">Admin</option>
@@ -227,24 +227,24 @@ export function SettingsPage() {
 
           <Card>
             <CardHeader>
-              <CardTitle className="flex items-center gap-2 text-base">
-                <Users className="h-4 w-4 text-primary" /> Danh sách tài khoản ({users.length})
+              <CardTitle className="flex items-center gap-2.5 text-lg">
+                <Users className="h-5 w-5 text-primary" /> Danh sách tài khoản ({users.length})
               </CardTitle>
             </CardHeader>
-            <CardContent className="space-y-2">
+            <CardContent className="space-y-3">
               {users.map((u) => (
                 <div
                   key={u.id}
-                  className="flex items-center justify-between rounded-lg border p-3 text-sm"
+                  className="flex items-center justify-between rounded-xl border p-4 text-base"
                 >
-                  <div>
-                    <div className="flex items-center gap-2 font-medium">
+                  <div className="space-y-0.5">
+                    <div className="flex items-center gap-2.5 font-medium">
                       <span>{u.username}</span>
                       <Badge variant={u.role === "admin" ? "default" : "secondary"}>
                         {u.role}
                       </Badge>
                     </div>
-                    <p className="text-xs text-muted-foreground">{u.email}</p>
+                    <p className="text-sm text-muted-foreground">{u.email}</p>
                   </div>
                   {u.id !== user?.id && (
                     <Button
@@ -253,7 +253,7 @@ export function SettingsPage() {
                       className="text-red-400 hover:text-red-300"
                       onClick={() => handleDeleteUser(u)}
                     >
-                      <Trash2 className="h-4 w-4" />
+                      <Trash2 className="h-5 w-5" />
                     </Button>
                   )}
                 </div>

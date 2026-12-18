@@ -28,23 +28,23 @@ export function LoginPage() {
 
   return (
     <div className="flex min-h-screen items-center justify-center bg-background px-4">
-      <Card className="w-full max-w-md">
-        <CardHeader className="text-center space-y-2">
-          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-primary/15 text-primary">
-            <ShieldCheck className="h-7 w-7" />
+      <Card className="w-full max-w-lg">
+        <CardHeader className="text-center space-y-3">
+          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-primary/15 text-primary">
+            <ShieldCheck className="h-8 w-8" />
           </div>
-          <CardTitle className="text-xl">Website Uptime Monitor</CardTitle>
+          <CardTitle className="text-2xl">Website Uptime Monitor</CardTitle>
           <CardDescription>Đăng nhập hệ thống giám sát nội bộ</CardDescription>
         </CardHeader>
         <CardContent>
-          <form onSubmit={handleSubmit} className="space-y-4">
+          <form onSubmit={handleSubmit} className="space-y-5">
             {error && (
-              <div className="rounded-md border border-red-500/40 bg-red-500/10 px-3 py-2 text-sm text-red-400">
+              <div className="rounded-lg border border-red-500/40 bg-red-500/10 px-4 py-3 text-base text-red-400">
                 {error}
               </div>
             )}
 
-            <div className="space-y-1.5">
+            <div className="space-y-2">
               <Label htmlFor="identifier">Tên đăng nhập hoặc Email</Label>
               <Input
                 id="identifier"
@@ -56,7 +56,7 @@ export function LoginPage() {
               />
             </div>
 
-            <div className="space-y-1.5">
+            <div className="space-y-2">
               <Label htmlFor="password">Mật khẩu</Label>
               <Input
                 id="password"
@@ -68,7 +68,7 @@ export function LoginPage() {
               />
             </div>
 
-            <Button type="submit" className="w-full" disabled={submitting}>
+            <Button type="submit" size="lg" className="w-full" disabled={submitting}>
               {submitting ? "Đang đăng nhập..." : "Đăng nhập"}
             </Button>
           </form>

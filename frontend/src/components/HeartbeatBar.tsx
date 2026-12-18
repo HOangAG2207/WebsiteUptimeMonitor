@@ -13,13 +13,13 @@ export function HeartbeatBar({ points = [], slots = 30 }: HeartbeatBarProps) {
   ];
 
   return (
-    <div className="flex items-center gap-[3px]" aria-label="Lịch sử kiểm tra gần nhất">
+    <div className="flex items-center gap-1" aria-label="Lịch sử kiểm tra gần nhất">
       {padded.map((pt, idx) => {
         if (!pt) {
           return (
             <div
               key={idx}
-              className="h-6 w-1.5 rounded-sm bg-muted/60"
+              className="h-8 w-2.5 rounded-sm bg-muted/60"
               title="Chưa có dữ liệu"
             />
           );
@@ -34,7 +34,7 @@ export function HeartbeatBar({ points = [], slots = 30 }: HeartbeatBarProps) {
             key={idx}
             title={tooltip}
             className={cn(
-              "h-6 w-1.5 rounded-sm transition-transform hover:scale-y-125",
+              "h-8 w-2.5 rounded-sm transition-transform hover:scale-y-125",
               isUp ? "bg-emerald-500" : "bg-red-500"
             )}
           />

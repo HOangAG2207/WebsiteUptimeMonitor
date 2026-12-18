@@ -104,29 +104,28 @@ export function DashboardPage() {
   };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-7">
       {/* Header */}
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight">Tổng quan giám sát</h1>
-          <p className="text-sm text-muted-foreground">
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+        <div className="space-y-1">
+          <h1 className="text-3xl font-bold tracking-tight">Tổng quan giám sát</h1>
+          <p className="text-base text-muted-foreground">
             Theo dõi trạng thái hoạt động, thời gian phản hồi, chứng chỉ SSL và từ khóa của các website nội bộ.
           </p>
         </div>
 
-        <div className="flex items-center gap-2">
-          <Button variant="outline" size="sm" onClick={() => loadData()} disabled={refreshing}>
-            <RefreshCw className={`h-4 w-4 ${refreshing ? "animate-spin" : ""}`} />
+        <div className="flex items-center gap-3">
+          <Button variant="outline" onClick={() => loadData()} disabled={refreshing}>
+            <RefreshCw className={`h-5 w-5 ${refreshing ? "animate-spin" : ""}`} />
             Làm mới
           </Button>
           <Button
-            size="sm"
             onClick={() => {
               setEditingMonitor(null);
               setDialogOpen(true);
             }}
           >
-            <Plus className="h-4 w-4" />
+            <Plus className="h-5 w-5" />
             Thêm Website
           </Button>
         </div>
@@ -134,10 +133,10 @@ export function DashboardPage() {
 
       {/* Ongoing Incident Banner */}
       {summary && summary.ongoing_incidents_count > 0 && (
-        <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between rounded-xl border border-red-500/40 bg-red-500/10 px-4 py-3 text-red-300">
-          <div className="flex items-center gap-2.5">
-            <AlertTriangle className="h-5 w-5 text-red-400 shrink-0" />
-            <span className="text-sm font-medium">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between rounded-xl border border-red-500/40 bg-red-500/10 px-5 py-4 text-red-300">
+          <div className="flex items-center gap-3">
+            <AlertTriangle className="h-6 w-6 text-red-400 shrink-0" />
+            <span className="text-base font-medium">
               Hiện có <strong>{summary.ongoing_incidents_count}</strong> sự cố đang diễn ra cần kiểm tra!
             </span>
           </div>
@@ -148,67 +147,67 @@ export function DashboardPage() {
       )}
 
       {/* KPI Cards */}
-      <div className="grid grid-cols-2 gap-4 lg:grid-cols-5">
+      <div className="grid grid-cols-2 gap-5 lg:grid-cols-5">
         <Card>
-          <CardContent className="p-4">
-            <div className="flex items-center justify-between text-xs text-muted-foreground">
+          <CardContent className="p-5">
+            <div className="flex items-center justify-between text-sm font-medium text-muted-foreground">
               <span>Tổng số Monitor</span>
-              <Activity className="h-4 w-4 text-primary" />
+              <Activity className="h-5 w-5 text-primary" />
             </div>
-            <div className="mt-2 text-2xl font-bold">{summary?.total_monitors ?? 0}</div>
-            <p className="mt-1 text-xs text-muted-foreground">
+            <div className="mt-3 text-3xl font-bold">{summary?.total_monitors ?? 0}</div>
+            <p className="mt-1.5 text-sm text-muted-foreground">
               {summary?.paused_count ?? 0} đang tạm dừng
             </p>
           </CardContent>
         </Card>
 
         <Card>
-          <CardContent className="p-4">
-            <div className="flex items-center justify-between text-xs text-muted-foreground">
+          <CardContent className="p-5">
+            <div className="flex items-center justify-between text-sm font-medium text-muted-foreground">
               <span>Đang hoạt động (UP)</span>
-              <CheckCircle2 className="h-4 w-4 text-emerald-500" />
+              <CheckCircle2 className="h-5 w-5 text-emerald-500" />
             </div>
-            <div className="mt-2 text-2xl font-bold text-emerald-400">{summary?.up_count ?? 0}</div>
-            <p className="mt-1 text-xs text-muted-foreground">Hoạt động ổn định</p>
+            <div className="mt-3 text-3xl font-bold text-emerald-400">{summary?.up_count ?? 0}</div>
+            <p className="mt-1.5 text-sm text-muted-foreground">Hoạt động ổn định</p>
           </CardContent>
         </Card>
 
         <Card>
-          <CardContent className="p-4">
-            <div className="flex items-center justify-between text-xs text-muted-foreground">
+          <CardContent className="p-5">
+            <div className="flex items-center justify-between text-sm font-medium text-muted-foreground">
               <span>Gặp sự cố (DOWN)</span>
-              <XCircle className="h-4 w-4 text-red-500" />
+              <XCircle className="h-5 w-5 text-red-500" />
             </div>
-            <div className="mt-2 text-2xl font-bold text-red-400">{summary?.down_count ?? 0}</div>
-            <p className="mt-1 text-xs text-muted-foreground">
+            <div className="mt-3 text-3xl font-bold text-red-400">{summary?.down_count ?? 0}</div>
+            <p className="mt-1.5 text-sm text-muted-foreground">
               {summary?.ongoing_incidents_count ?? 0} sự cố đang mở
             </p>
           </CardContent>
         </Card>
 
         <Card>
-          <CardContent className="p-4">
-            <div className="flex items-center justify-between text-xs text-muted-foreground">
+          <CardContent className="p-5">
+            <div className="flex items-center justify-between text-sm font-medium text-muted-foreground">
               <span>Uptime 24h</span>
-              <CheckCircle2 className="h-4 w-4 text-sky-400" />
+              <CheckCircle2 className="h-5 w-5 text-sky-400" />
             </div>
-            <div className="mt-2 text-2xl font-bold">
+            <div className="mt-3 text-3xl font-bold">
               {summary ? `${summary.overall_uptime_24h.toFixed(2)}%` : "—"}
             </div>
-            <p className="mt-1 text-xs text-muted-foreground">Trung bình toàn hệ thống</p>
+            <p className="mt-1.5 text-sm text-muted-foreground">Trung bình toàn hệ thống</p>
           </CardContent>
         </Card>
 
         <Card className="col-span-2 lg:col-span-1">
-          <CardContent className="p-4">
-            <div className="flex items-center justify-between text-xs text-muted-foreground">
+          <CardContent className="p-5">
+            <div className="flex items-center justify-between text-sm font-medium text-muted-foreground">
               <span>Phản hồi TB</span>
-              <Clock className="h-4 w-4 text-amber-400" />
+              <Clock className="h-5 w-5 text-amber-400" />
             </div>
-            <div className="mt-2 text-2xl font-bold">
+            <div className="mt-3 text-3xl font-bold">
               {summary ? `${summary.avg_response_time_ms} ms` : "—"}
             </div>
-            <p className="mt-1 text-xs text-muted-foreground">
+            <p className="mt-1.5 text-sm text-muted-foreground">
               {summary?.ssl_expiring_soon_count
                 ? `${summary.ssl_expiring_soon_count} SSL sắp hết hạn`
                 : "SSL đều hợp lệ"}
@@ -219,17 +218,17 @@ export function DashboardPage() {
 
       {/* Filter Toolbar */}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div className="relative w-full sm:max-w-sm">
-          <Search className="absolute left-3 top-2.5 h-4 w-4 text-muted-foreground" />
+        <div className="relative w-full sm:max-w-md">
+          <Search className="absolute left-3.5 top-3 h-5 w-5 text-muted-foreground" />
           <Input
             placeholder="Tìm theo tên hoặc URL..."
-            className="pl-9"
+            className="pl-11"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
           />
         </div>
 
-        <div className="flex items-center gap-1.5">
+        <div className="flex flex-wrap items-center gap-2">
           {(["all", "up", "down", "paused"] as const).map((key) => {
             const labels = {
               all: "Tất cả",
@@ -254,34 +253,33 @@ export function DashboardPage() {
       {/* Monitor List */}
       {loading ? (
         <Card>
-          <CardContent className="py-12 text-center text-sm text-muted-foreground">
+          <CardContent className="py-14 text-center text-base text-muted-foreground">
             Đang tải danh sách website...
           </CardContent>
         </Card>
       ) : filteredMonitors.length === 0 ? (
         <Card>
-          <CardContent className="py-12 text-center space-y-3">
-            <p className="text-sm text-muted-foreground">
+          <CardContent className="py-14 text-center space-y-4">
+            <p className="text-base text-muted-foreground">
               {monitors.length === 0
                 ? "Chưa có website nào được theo dõi. Hãy thêm website đầu tiên!"
                 : "Không tìm thấy website nào khớp với bộ lọc hiện tại."}
             </p>
             {monitors.length === 0 && (
               <Button
-                size="sm"
                 onClick={() => {
                   setEditingMonitor(null);
                   setDialogOpen(true);
                 }}
               >
-                <Plus className="h-4 w-4" />
+                <Plus className="h-5 w-5" />
                 Thêm Website đầu tiên
               </Button>
             )}
           </CardContent>
         </Card>
       ) : (
-        <div className="space-y-3">
+        <div className="space-y-4">
           {filteredMonitors.map((m) => {
             const statusBadge = !m.is_active ? (
               <Badge variant="secondary">Tạm dừng</Badge>
@@ -298,39 +296,39 @@ export function DashboardPage() {
 
             return (
               <Card key={m.id} className="transition-colors hover:border-primary/40">
-                <CardContent className="p-4 flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+                <CardContent className="p-5 flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
                   {/* Left: Info */}
-                  <div className="min-w-0 flex-1 space-y-1">
-                    <div className="flex flex-wrap items-center gap-2">
+                  <div className="min-w-0 flex-1 space-y-2">
+                    <div className="flex flex-wrap items-center gap-2.5">
                       {statusBadge}
                       <Link
                         to={`/monitors/${m.id}`}
-                        className="font-semibold text-base hover:text-primary transition-colors truncate"
+                        className="font-semibold text-lg hover:text-primary transition-colors truncate"
                       >
                         {m.name}
                       </Link>
                       {m.check_ssl && m.ssl_days_left !== null && (
-                        <Badge variant={sslWarning ? "warning" : "outline"} className="text-[11px]">
-                          <Lock className="h-3 w-3" />
+                        <Badge variant={sslWarning ? "warning" : "outline"} className="text-xs px-2.5 py-0.5">
+                          <Lock className="h-3.5 w-3.5" />
                           SSL {m.ssl_days_left}d
                         </Badge>
                       )}
                       {m.keyword && (
-                        <Badge variant="outline" className="text-[11px]">
+                        <Badge variant="outline" className="text-xs px-2.5 py-0.5">
                           Keyword: {m.keyword}
                         </Badge>
                       )}
                     </div>
 
-                    <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
+                    <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted-foreground">
                       <a
                         href={m.url}
                         target="_blank"
                         rel="noreferrer"
-                        className="inline-flex items-center gap-1 hover:text-foreground truncate max-w-md"
+                        className="inline-flex items-center gap-1.5 hover:text-foreground truncate max-w-lg"
                       >
                         {m.url}
-                        <ExternalLink className="h-3 w-3 shrink-0" />
+                        <ExternalLink className="h-3.5 w-3.5 shrink-0" />
                       </a>
                       <span>•</span>
                       <span>Mỗi {m.interval_seconds}s</span>
@@ -339,17 +337,17 @@ export function DashboardPage() {
                     </div>
 
                     {m.current_status === "down" && m.last_error && (
-                      <p className="text-xs text-red-400 truncate max-w-2xl">
+                      <p className="text-sm text-red-400 truncate max-w-2xl">
                         Lỗi: {m.last_error}
                       </p>
                     )}
                   </div>
 
                   {/* Middle: Heartbeat + Metrics */}
-                  <div className="flex flex-wrap items-center gap-4">
+                  <div className="flex flex-wrap items-center gap-5">
                     <div className="flex flex-col items-end">
                       <HeartbeatBar points={m.recent_heartbeats} slots={30} />
-                      <div className="mt-1 flex items-center gap-3 text-xs text-muted-foreground">
+                      <div className="mt-2 flex items-center gap-4 text-sm text-muted-foreground">
                         <span>
                           24h:{" "}
                           <strong className="text-foreground">
@@ -368,7 +366,7 @@ export function DashboardPage() {
                     </div>
 
                     {/* Actions */}
-                    <div className="flex items-center gap-1">
+                    <div className="flex items-center gap-1.5">
                       <Button
                         variant="outline"
                         size="icon"
@@ -377,7 +375,7 @@ export function DashboardPage() {
                         onClick={() => handleCheckNow(m.id)}
                       >
                         <RefreshCw
-                          className={`h-4 w-4 ${checkingId === m.id ? "animate-spin" : ""}`}
+                          className={`h-5 w-5 ${checkingId === m.id ? "animate-spin" : ""}`}
                         />
                       </Button>
                       <Button
@@ -386,7 +384,7 @@ export function DashboardPage() {
                         title={m.is_active ? "Tạm dừng" : "Tiếp tục"}
                         onClick={() => handleToggle(m.id)}
                       >
-                        {m.is_active ? <Pause className="h-4 w-4" /> : <Play className="h-4 w-4" />}
+                        {m.is_active ? <Pause className="h-5 w-5" /> : <Play className="h-5 w-5" />}
                       </Button>
                       <Button
                         variant="outline"
@@ -397,7 +395,7 @@ export function DashboardPage() {
                           setDialogOpen(true);
                         }}
                       >
-                        <Pencil className="h-4 w-4" />
+                        <Pencil className="h-5 w-5" />
                       </Button>
                       <Button
                         variant="outline"
@@ -406,7 +404,7 @@ export function DashboardPage() {
                         className="text-red-400 hover:text-red-300"
                         onClick={() => handleDelete(m)}
                       >
-                        <Trash2 className="h-4 w-4" />
+                        <Trash2 className="h-5 w-5" />
                       </Button>
                     </div>
                   </div>
