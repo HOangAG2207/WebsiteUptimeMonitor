@@ -1,0 +1,22 @@
+# Environment files
+.env
+backend/.env
+frontend/.env
+
+# Go
+backend/bin/
+backend/server.exe
+backend/server
+*.test
+*.out
+
+# Node / Vite
+frontend/node_modules/
+frontend/dist/
+frontend/.vite/
+
+# OS & Editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
