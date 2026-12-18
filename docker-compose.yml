@@ -4,9 +4,9 @@ services:
     container_name: uptime_monitor_postgres
     restart: unless-stopped
     environment:
-      POSTGRES_USER: ${POSTGRES_USER:-uptime}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-uptime_secret}
-      POSTGRES_DB: ${POSTGRES_DB:-uptime_monitor}
+      POSTGRES_USER: "${POSTGRES_USER:-uptime}"
+      POSTGRES_PASSWORD: "${POSTGRES_PASSWORD:-uptime_secret}"
+      POSTGRES_DB: "${POSTGRES_DB:-uptime_monitor}"
     ports:
       - "${POSTGRES_PORT:-5432}:5432"
     volumes:
@@ -27,22 +27,22 @@ services:
       postgres:
         condition: service_healthy
     environment:
-      PORT: 8080
-      GIN_MODE: ${GIN_MODE:-release}
-      DB_HOST: postgres
-      DB_PORT: 5432
-      DB_USER: ${POSTGRES_USER:-uptime}
-      DB_PASSWORD: ${POSTGRES_PASSWORD:-uptime_secret}
-      DB_NAME: ${POSTGRES_DB:-uptime_monitor}
-      DB_SSLMODE: disable
-      JWT_SECRET: ${JWT_SECRET:-change-me-to-a-long-random-secret-key}
-      JWT_EXPIRY_HOURS: ${JWT_EXPIRY_HOURS:-24}
-      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:5173,http://127.0.0.1:5173}
-      ADMIN_USERNAME: ${ADMIN_USERNAME:-admin}
-      ADMIN_EMAIL: ${ADMIN_EMAIL:-admin@internal.local}
-      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-admin123}
-      CHECKER_WORKERS: ${CHECKER_WORKERS:-20}
-      CHECKER_TICK_SECONDS: ${CHECKER_TICK_SECONDS:-5}
+      PORT: "8080"
+      GIN_MODE: "${GIN_MODE:-release}"
+      DB_HOST: "postgres"
+      DB_PORT: "5432"
+      DB_USER: "${POSTGRES_USER:-uptime}"
+      DB_PASSWORD: "${POSTGRES_PASSWORD:-uptime_secret}"
+      DB_NAME: "${POSTGRES_DB:-uptime_monitor}"
+      DB_SSLMODE: "disable"
+      JWT_SECRET: "${JWT_SECRET:-change-me-to-a-long-random-secret-key}"
+      JWT_EXPIRY_HOURS: "${JWT_EXPIRY_HOURS:-24}"
+      CORS_ORIGINS: "${CORS_ORIGINS:-http://localhost:5173,http://127.0.0.1:5173}"
+      ADMIN_USERNAME: "${ADMIN_USERNAME:-admin}"
+      ADMIN_EMAIL: "${ADMIN_EMAIL:-admin@internal.local}"
+      ADMIN_PASSWORD: "${ADMIN_PASSWORD:-admin123}"
+      CHECKER_WORKERS: "${CHECKER_WORKERS:-20}"
+      CHECKER_TICK_SECONDS: "${CHECKER_TICK_SECONDS:-5}"
     ports:
       - "${BACKEND_PORT:-8080}:8080"
     healthcheck:
@@ -65,4 +65,4 @@ services:
       - "${FRONTEND_PORT:-5173}:80"
 
 volumes:
-  postgres_data:
+  postgres_data: {}

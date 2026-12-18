@@ -6,8 +6,8 @@ import (
 
 	"gorm.io/gorm"
 
-	"uptime-monitor-backend/internal/domain"
-	"uptime-monitor-backend/internal/domain/entity"
+	"github.com/HOangAG2207/WebsiteUptimeMonitor/internal/domain"
+	"github.com/HOangAG2207/WebsiteUptimeMonitor/internal/domain/entity"
 )
 
 type UserRepository struct {

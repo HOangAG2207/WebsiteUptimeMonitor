@@ -8,9 +8,9 @@ import (
 	"gorm.io/gorm"
 	"gorm.io/gorm/logger"
 
-	"uptime-monitor-backend/internal/domain/entity"
-	"uptime-monitor-backend/internal/domain/service"
-	"uptime-monitor-backend/internal/infrastructure/config"
+	"github.com/HOangAG2207/WebsiteUptimeMonitor/internal/domain/entity"
+	"github.com/HOangAG2207/WebsiteUptimeMonitor/internal/domain/service"
+	"github.com/HOangAG2207/WebsiteUptimeMonitor/internal/infrastructure/config"
 )
 
 func ConnectAndMigrate(cfg *config.Config, hasher service.PasswordHasher) (*gorm.DB, error) {

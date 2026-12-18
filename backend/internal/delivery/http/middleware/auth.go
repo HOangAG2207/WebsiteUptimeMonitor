@@ -6,8 +6,8 @@ import (
 
 	"github.com/gin-gonic/gin"
 
-	"uptime-monitor-backend/internal/domain/entity"
-	"uptime-monitor-backend/internal/domain/service"
+	"github.com/HOangAG2207/WebsiteUptimeMonitor/internal/domain/entity"
+	"github.com/HOangAG2207/WebsiteUptimeMonitor/internal/domain/service"
 )
 
 const (

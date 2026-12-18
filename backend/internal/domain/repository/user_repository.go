@@ -3,7 +3,7 @@ package repository
 import (
 	"context"
 
-	"uptime-monitor-backend/internal/domain/entity"
+	"github.com/HOangAG2207/WebsiteUptimeMonitor/internal/domain/entity"
 )
 
 type UserRepository interface {

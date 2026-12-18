@@ -6,7 +6,7 @@ import (
 
 	"github.com/gin-gonic/gin"
 
-	"uptime-monitor-backend/internal/domain/repository"
+	"github.com/HOangAG2207/WebsiteUptimeMonitor/internal/domain/repository"
 )
 
 type HealthHandler struct {

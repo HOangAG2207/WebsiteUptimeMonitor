@@ -9,9 +9,9 @@ import (
 	"strings"
 	"time"
 
-	"uptime-monitor-backend/internal/domain"
-	"uptime-monitor-backend/internal/domain/entity"
-	"uptime-monitor-backend/internal/domain/repository"
+	"github.com/HOangAG2207/WebsiteUptimeMonitor/internal/domain"
+	"github.com/HOangAG2207/WebsiteUptimeMonitor/internal/domain/entity"
+	"github.com/HOangAG2207/WebsiteUptimeMonitor/internal/domain/repository"
 )
 
 type MonitorUseCase struct {

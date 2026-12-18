@@ -6,8 +6,8 @@ import (
 
 	"github.com/gin-gonic/gin"
 
-	"uptime-monitor-backend/internal/delivery/http/middleware"
-	"uptime-monitor-backend/internal/usecase"
+	"github.com/HOangAG2207/WebsiteUptimeMonitor/internal/delivery/http/middleware"
+	"github.com/HOangAG2207/WebsiteUptimeMonitor/internal/usecase"
 )
 
 type MonitorHandler struct {

@@ -6,7 +6,7 @@ import (
 
 	"github.com/gin-gonic/gin"
 
-	"uptime-monitor-backend/internal/domain"
+	"github.com/HOangAG2207/WebsiteUptimeMonitor/internal/domain"
 )
 
 func respondDomainError(c *gin.Context, err error) {

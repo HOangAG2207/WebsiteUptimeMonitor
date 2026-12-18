@@ -12,6 +12,10 @@ Mọi phân tích, quyết định kiến trúc và thay đổi mã nguồn tron
   - `uptime_monitor_backend` (Go + Gin Clean Architecture, cổng `8080`, healthcheck `/api/health`)
   - `uptime_monitor_frontend` (React + Nginx, cổng `5173`)
 - Khởi chạy thành công bằng `docker compose up -d --build`.
+- Khắc phục cảnh báo/lỗi đỏ IDE trên `backend/` và `docker-compose.yml`:
+  - Thêm `go.work` ở thư mục gốc (`use ./backend`) để `gopls` nhận diện Go module trong workspace monorepo.
+  - Chuẩn hóa `docker-compose.yml`: bọc chuỗi cho toàn bộ biến môi trường (`environment`) và đổi `postgres_data:` thành `postgres_data: {}` theo chuẩn Compose JSON Schema.
+- Đổi tên Go module từ `uptime-monitor-backend` sang `github.com/HOangAG2207/WebsiteUptimeMonitor` trên `backend/go.mod` và toàn bộ các file `.go`; xác minh `go test -v ./backend/...` và `go build ./backend/...` đều PASS.
 
 ## [2026-12-18] — Tái cấu trúc Backend theo Clean Architecture (ADR-001)
 

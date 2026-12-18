@@ -6,9 +6,9 @@ import (
 	"sync"
 	"time"
 
-	"uptime-monitor-backend/internal/domain/entity"
-	"uptime-monitor-backend/internal/domain/repository"
-	"uptime-monitor-backend/internal/domain/service"
+	"github.com/HOangAG2207/WebsiteUptimeMonitor/internal/domain/entity"
+	"github.com/HOangAG2207/WebsiteUptimeMonitor/internal/domain/repository"
+	"github.com/HOangAG2207/WebsiteUptimeMonitor/internal/domain/service"
 )
 
 type CheckerUseCase struct {

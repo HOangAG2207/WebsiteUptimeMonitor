@@ -3,9 +3,9 @@ package http
 import (
 	"github.com/gin-gonic/gin"
 
-	"uptime-monitor-backend/internal/delivery/http/handler"
-	"uptime-monitor-backend/internal/delivery/http/middleware"
-	"uptime-monitor-backend/internal/domain/service"
+	"github.com/HOangAG2207/WebsiteUptimeMonitor/internal/delivery/http/handler"
+	"github.com/HOangAG2207/WebsiteUptimeMonitor/internal/delivery/http/middleware"
+	"github.com/HOangAG2207/WebsiteUptimeMonitor/internal/domain/service"
 )
 
 type RouterDependencies struct {

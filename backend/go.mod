@@ -1,4 +1,4 @@
-module uptime-monitor-backend
+module github.com/HOangAG2207/WebsiteUptimeMonitor
 
 go 1.25
 

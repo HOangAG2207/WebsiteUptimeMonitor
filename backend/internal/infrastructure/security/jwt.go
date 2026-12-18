@@ -6,7 +6,7 @@ import (
 
 	"github.com/golang-jwt/jwt/v5"
 
-	"uptime-monitor-backend/internal/domain/service"
+	"github.com/HOangAG2207/WebsiteUptimeMonitor/internal/domain/service"
 )
 
 type jwtClaims struct {

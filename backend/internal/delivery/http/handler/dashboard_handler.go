@@ -5,7 +5,7 @@ import (
 
 	"github.com/gin-gonic/gin"
 
-	"uptime-monitor-backend/internal/usecase"
+	"github.com/HOangAG2207/WebsiteUptimeMonitor/internal/usecase"
 )
 
 type DashboardHandler struct {

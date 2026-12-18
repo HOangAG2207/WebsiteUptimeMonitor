@@ -9,13 +9,13 @@ import (
 	"syscall"
 	"time"
 
-	httpDelivery "uptime-monitor-backend/internal/delivery/http"
-	"uptime-monitor-backend/internal/delivery/http/handler"
-	"uptime-monitor-backend/internal/infrastructure/config"
-	"uptime-monitor-backend/internal/infrastructure/persistence/postgres"
-	"uptime-monitor-backend/internal/infrastructure/prober"
-	"uptime-monitor-backend/internal/infrastructure/security"
-	"uptime-monitor-backend/internal/usecase"
+	httpDelivery "github.com/HOangAG2207/WebsiteUptimeMonitor/internal/delivery/http"
+	"github.com/HOangAG2207/WebsiteUptimeMonitor/internal/delivery/http/handler"
+	"github.com/HOangAG2207/WebsiteUptimeMonitor/internal/infrastructure/config"
+	"github.com/HOangAG2207/WebsiteUptimeMonitor/internal/infrastructure/persistence/postgres"
+	"github.com/HOangAG2207/WebsiteUptimeMonitor/internal/infrastructure/prober"
+	"github.com/HOangAG2207/WebsiteUptimeMonitor/internal/infrastructure/security"
+	"github.com/HOangAG2207/WebsiteUptimeMonitor/internal/usecase"
 )
 
 func main() {
