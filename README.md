@@ -9,9 +9,11 @@
 
 ## Chạy toàn bộ dự án bằng Docker (Khuyên dùng)
 
+Toàn bộ cấu hình Docker được gom trong thư mục `docker/`:
+
 ```powershell
 Copy-Item .env.example .env
-docker compose up -d --build
+docker compose -f docker/docker-compose.yml up -d --build
 ```
 
 Sau khi các container ở trạng thái `healthy`:
@@ -22,14 +24,20 @@ Sau khi các container ở trạng thái `healthy`:
 
 Dừng hệ thống:
 ```powershell
-docker compose down
+docker compose -f docker/docker-compose.yml down
+```
+
+### Khôi phục dữ liệu mẫu SQL (`database/uptime_monitor.sql`)
+```powershell
+docker cp database/uptime_monitor.sql uptime_monitor_postgres:/tmp/uptime_monitor.sql
+docker exec uptime_monitor_postgres psql -U uptime -d uptime_monitor -f /tmp/uptime_monitor.sql
 ```
 
 ## Chạy Local Development (không dùng Docker cho App)
 
 ### 1. Khởi chạy PostgreSQL
 ```powershell
-docker compose up -d postgres
+docker compose -f docker/docker-compose.yml up -d postgres
 ```
 
 ### 2. Chạy Backend (Go + Gin)

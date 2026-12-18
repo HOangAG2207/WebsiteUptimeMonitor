@@ -48,6 +48,7 @@ export interface Monitor {
   created_at: string;
   updated_at: string;
   uptime_24h?: number | null;
+  down_count_24h?: number;
   recent_heartbeats?: HeartbeatPoint[];
 }
 

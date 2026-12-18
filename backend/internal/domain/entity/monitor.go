@@ -46,6 +46,7 @@ type HeartbeatPoint struct {
 type MonitorListItem struct {
 	Monitor
 	Uptime24h        *float64         `json:"uptime_24h"`
+	DownCount24h     int64            `json:"down_count_24h"`
 	RecentHeartbeats []HeartbeatPoint `json:"recent_heartbeats"`
 }
 

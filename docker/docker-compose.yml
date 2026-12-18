@@ -1,3 +1,5 @@
+name: websiteuptimemonitor
+
 services:
   postgres:
     image: postgres:16-alpine
@@ -19,8 +21,8 @@ services:
 
   backend:
     build:
-      context: ./backend
-      dockerfile: Dockerfile
+      context: ..
+      dockerfile: docker/backend.Dockerfile
     container_name: uptime_monitor_backend
     restart: unless-stopped
     depends_on:
@@ -54,8 +56,8 @@ services:
 
   frontend:
     build:
-      context: ./frontend
-      dockerfile: Dockerfile
+      context: ..
+      dockerfile: docker/frontend.Dockerfile
     container_name: uptime_monitor_frontend
     restart: unless-stopped
     depends_on:

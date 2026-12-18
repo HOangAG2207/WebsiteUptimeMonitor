@@ -9,7 +9,6 @@ import {
   ExternalLink,
   Folder,
   Layers,
-  Lock,
   Plus,
   RefreshCw,
   Search,
@@ -22,7 +21,8 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
-import { HeartbeatBar } from "@/components/HeartbeatBar";
+import { DownHistoryDialog } from "@/components/DownHistoryDialog";
+import { SSLBadge } from "@/components/SSLBadge";
 import { useLocale } from "@/context/LocaleContext";
 import { formatRelativeTime, getSSLStatus } from "@/lib/utils";
 
@@ -38,6 +38,7 @@ export function DashboardPage() {
   const [statusFilter, setStatusFilter] = useState<"all" | "up" | "down" | "paused" | "ssl_warning">("all");
   const [groupFilter, setGroupFilter] = useState<string>("__all__");
   const [expandedGroups, setExpandedGroups] = useState<Record<string, boolean>>({});
+  const [detailMonitor, setDetailMonitor] = useState<Monitor | null>(null);
 
   const loadData = useCallback(async (silent = false) => {
     if (!silent) setRefreshing(true);
@@ -455,9 +456,6 @@ export function DashboardPage() {
                     <Badge variant="warning">{t("common.pending")}</Badge>
                   );
 
-                  const warnDays = m.ssl_warning_days > 0 ? m.ssl_warning_days : 14;
-                  const sslStatus = getSSLStatus(m.check_ssl, m.ssl_days_left, warnDays);
-
                   return (
                     <Card key={m.id} className="transition-colors hover:border-primary/40">
                       <CardContent className="p-4 flex flex-col gap-3.5 lg:flex-row lg:items-center lg:justify-between">
@@ -477,24 +475,13 @@ export function DashboardPage() {
                                 {m.group_name}
                               </Badge>
                             )}
-                            {sslStatus !== "none" && (
-                              <Badge
-                                variant="outline"
-                                title={t("dashboard.sslWarningTooltip", { days: warnDays })}
-                                className={`text-[11px] px-2 py-0.5 bg-transparent ${
-                                  sslStatus === "expired"
-                                    ? "border-red-500/70 text-red-600 dark:text-red-400"
-                                    : sslStatus === "warning"
-                                    ? "border-amber-500/70 text-amber-600 dark:text-amber-400"
-                                    : "border-sky-500/70 text-sky-600 dark:text-sky-400"
-                                }`}
-                              >
-                                <Lock className="h-3 w-3" />
-                                {sslStatus === "expired"
-                                  ? t("dashboard.sslExpired")
-                                  : `SSL ${m.ssl_days_left}d`}
-                              </Badge>
-                            )}
+                            <SSLBadge
+                              checkSSL={m.check_ssl}
+                              daysLeft={m.ssl_days_left}
+                              warningDays={m.ssl_warning_days}
+                              expiryAt={m.ssl_expiry_at}
+                              issuer={m.ssl_issuer}
+                            />
                             {m.keyword && (
                               <Badge variant="outline" className="text-[11px] px-2 py-0.5 max-w-[200px] truncate">
                                 Keyword: {m.keyword}
@@ -529,10 +516,34 @@ export function DashboardPage() {
                           )}
                         </div>
 
-                        {/* Middle: Heartbeat + Metrics */}
+                        {/* Middle: Down count + Metrics */}
                         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between lg:justify-end lg:gap-4 pt-2 lg:pt-0 border-t lg:border-t-0">
                           <div className="flex flex-col items-start lg:items-end min-w-0">
-                            <HeartbeatBar points={m.recent_heartbeats} slots={30} />
+                            {(() => {
+                              const downCount =
+                                m.down_count_24h ??
+                                (m.recent_heartbeats?.filter((p) => p.status !== "up").length ?? 0);
+                              const hasDowns = downCount > 0;
+                              return (
+                                <button
+                                  type="button"
+                                  onClick={() => setDetailMonitor(m)}
+                                  title={t("dashboard.downCountTooltip")}
+                                  className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
+                                    hasDowns
+                                      ? "border-red-500/60 bg-red-500/10 text-red-600 dark:text-red-400 hover:bg-red-500/20"
+                                      : "border-emerald-500/40 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 hover:bg-emerald-500/20"
+                                  }`}
+                                >
+                                  {hasDowns ? (
+                                    <XCircle className="h-3.5 w-3.5 shrink-0" />
+                                  ) : (
+                                    <CheckCircle2 className="h-3.5 w-3.5 shrink-0" />
+                                  )}
+                                  <span>{t("dashboard.downCountLabel", { count: downCount })}</span>
+                                </button>
+                              );
+                            })()}
                             <div className="mt-1.5 flex items-center gap-3 text-xs text-muted-foreground">
                               <span>
                                 24h:{" "}
@@ -577,6 +588,12 @@ export function DashboardPage() {
           })}
         </div>
       )}
+      <DownHistoryDialog
+        monitor={detailMonitor}
+        onOpenChange={(open) => {
+          if (!open) setDetailMonitor(null);
+        }}
+      />
     </div>
   );
 }

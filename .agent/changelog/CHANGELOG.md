@@ -2,6 +2,30 @@
 
 Mọi phân tích, quyết định kiến trúc và thay đổi mã nguồn trong dự án đều được ghi nhận tại đây.
 
+## [2026-12-18] — Trích xuất SQL Dump & Gom toàn bộ cấu hình Docker vào `docker/`
+
+### Thay đổi Hạ tầng & Dữ liệu
+- Trích xuất toàn bộ schema + dữ liệu PostgreSQL hiện tại (gồm nhóm `Cổng thông tin điện tử` và 102 website An Giang) ra [database/uptime_monitor.sql](../../database/uptime_monitor.sql).
+- Gom toàn bộ file Docker vào thư mục `docker/`:
+  - [docker/docker-compose.yml](../../docker/docker-compose.yml) (giữ `name: websiteuptimemonitor` để bảo toàn volume PostgreSQL hiện có)
+  - [docker/backend.Dockerfile](../../docker/backend.Dockerfile) + `docker/backend.Dockerfile.dockerignore`
+  - [docker/frontend.Dockerfile](../../docker/frontend.Dockerfile) + `docker/frontend.Dockerfile.dockerignore`
+  - [docker/nginx.conf](../../docker/nginx.conf)
+- Dọn các file Docker rời rạc cũ ở thư mục gốc, `backend/` và `frontend/`; cập nhật hướng dẫn trong [README.md](../../README.md).
+
+## [2026-12-18] — Hiển thị số lần DOWN (24h) & Popup chi tiết lịch sử kiểm tra
+
+### Thay đổi Backend & Frontend
+- Backend ([monitor.go](../../backend/internal/domain/entity/monitor.go), [monitor_usecase.go](../../backend/internal/usecase/monitor_usecase.go)): Trả thêm `down_count_24h` trong API danh sách monitor.
+- Frontend ([DownHistoryDialog.tsx](../../frontend/src/components/DownHistoryDialog.tsx), [DashboardPage.tsx](../../frontend/src/pages/DashboardPage.tsx)): Thay thanh Heartbeat 30 vạch bằng nút gọn hiển thị **số lần DOWN (24h)**; khi nhấn vào sẽ mở popup danh sách chi tiết gồm 3 tab (**Lần DOWN**, **Sự cố**, **Tất cả lượt kiểm tra**).
+
+## [2026-12-18] — Tách file JSON đa ngôn ngữ & Thêm tiếng Trung (`zh`)
+
+### Thay đổi Frontend (`frontend/src/`)
+- Tách toàn bộ chuỗi dịch sang thư mục `frontend/src/locales/` theo từng file JSON riêng biệt: [vi.json](../../frontend/src/locales/vi.json), [en.json](../../frontend/src/locales/en.json), và bổ sung tiếng Trung [zh.json](../../frontend/src/locales/zh.json) (`中文`).
+- Cập nhật [i18n.ts](../../frontend/src/lib/i18n.ts), [LocaleContext.tsx](../../frontend/src/context/LocaleContext.tsx), [utils.ts](../../frontend/src/lib/utils.ts) và [MonitorDetailPage.tsx](../../frontend/src/pages/MonitorDetailPage.tsx) hỗ trợ định dạng thời gian cho cả `vi-VN`, `en-US`, `zh-CN`.
+- Tạo [SSLBadge.tsx](../../frontend/src/components/SSLBadge.tsx) hiển thị tooltip ngày hết hạn SSL (kèm nhà phát hành & ngưỡng cảnh báo) ngay khi di chuột vào badge SSL trên `DashboardPage` và `ManagePage`.
+
 ## [2026-12-18] — Thứ tự hiển thị nhóm (`sort_order`) & Thu gọn / Mở rộng nhóm trên Tổng quan
 
 ### Thay đổi Backend (`backend/`)

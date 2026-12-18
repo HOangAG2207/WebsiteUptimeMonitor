@@ -1,5 +1,5 @@
 import React, { createContext, useCallback, useContext, useEffect, useState } from "react";
-import { translate, type Locale, type TranslationKey } from "@/lib/i18n";
+import { LOCALE_OPTIONS, translate, type Locale, type TranslationKey } from "@/lib/i18n";
 
 const STORAGE_KEY = "uptime_monitor_locale";
 
@@ -15,8 +15,8 @@ const LocaleContext = createContext<LocaleContextValue | undefined>(undefined);
 function getInitialLocale(): Locale {
   try {
     const saved = localStorage.getItem(STORAGE_KEY);
-    if (saved === "en" || saved === "vi") {
-      return saved;
+    if (LOCALE_OPTIONS.some((o) => o.code === saved)) {
+      return saved as Locale;
     }
   } catch {
     // ignore storage errors
@@ -41,7 +41,10 @@ export function LocaleProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const toggleLocale = useCallback(() => {
-    setLocaleState((prev) => (prev === "vi" ? "en" : "vi"));
+    setLocaleState((prev) => {
+      const idx = LOCALE_OPTIONS.findIndex((o) => o.code === prev);
+      return LOCALE_OPTIONS[(idx + 1) % LOCALE_OPTIONS.length].code;
+    });
   }, []);
 
   const t = useCallback(

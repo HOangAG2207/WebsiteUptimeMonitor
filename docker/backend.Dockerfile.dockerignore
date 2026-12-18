@@ -1,0 +1,9 @@
+# Ignore everything except backend/
+*
+!backend/
+backend/.env
+backend/bin/
+backend/server
+backend/server.exe
+backend/**/*.test
+backend/**/*.out

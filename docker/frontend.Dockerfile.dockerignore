@@ -1,0 +1,8 @@
+# Ignore everything except frontend/ and docker/nginx.conf
+*
+!frontend/
+!docker/nginx.conf
+frontend/node_modules/
+frontend/dist/
+frontend/.env
+frontend/.vite/

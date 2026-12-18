@@ -130,6 +130,7 @@ func (u *MonitorUseCase) List(ctx context.Context) ([]entity.MonitorListItem, er
 		items = append(items, entity.MonitorListItem{
 			Monitor:          m,
 			Uptime24h:        uptimePtr,
+			DownCount24h:     totalChecks - upChecks,
 			RecentHeartbeats: heartbeats,
 		})
 	}

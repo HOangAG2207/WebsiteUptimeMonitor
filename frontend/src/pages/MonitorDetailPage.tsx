@@ -27,7 +27,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useLocale } from "@/context/LocaleContext";
-import { formatDateTime, formatDuration, getSSLStatus } from "@/lib/utils";
+import { formatDateTime, formatDuration, getDateLocale, getSSLStatus } from "@/lib/utils";
 
 export function MonitorDetailPage() {
   const { id } = useParams<{ id: string }>();
@@ -91,7 +91,7 @@ export function MonitorDetailPage() {
     );
   }
 
-  const dateLocale = locale === "en" ? "en-US" : "vi-VN";
+  const dateLocale = getDateLocale(locale);
   const warnDays = monitor.ssl_warning_days > 0 ? monitor.ssl_warning_days : 14;
   const sslStatus = getSSLStatus(monitor.check_ssl, monitor.ssl_days_left, warnDays);
   const chartData = (stats?.series ?? []).map((pt) => {

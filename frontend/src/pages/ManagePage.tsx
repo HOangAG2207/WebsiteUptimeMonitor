@@ -5,7 +5,6 @@ import {
   Folder,
   FolderPlus,
   Globe,
-  Lock,
   Pause,
   Pencil,
   Play,
@@ -17,7 +16,6 @@ import {
 import { api } from "@/lib/api";
 import type { Monitor, MonitorFormValues, MonitorGroup } from "@/types";
 import { useLocale } from "@/context/LocaleContext";
-import { getSSLStatus } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -25,6 +23,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { MonitorDialog } from "@/components/MonitorDialog";
+import { SSLBadge } from "@/components/SSLBadge";
 
 export function ManagePage() {
   const { t } = useLocale();
@@ -336,8 +335,6 @@ export function ManagePage() {
                     <tbody className="divide-y">
                       {filteredMonitors.map((m) => {
                         const grp = m.group_id ? groupById.get(m.group_id) ?? m.group : null;
-                        const warnDays = m.ssl_warning_days > 0 ? m.ssl_warning_days : 14;
-                        const sslStatus = getSSLStatus(m.check_ssl, m.ssl_days_left, warnDays);
 
                         return (
                           <tr key={m.id} className="hover:bg-muted/30 transition-colors">
@@ -381,23 +378,15 @@ export function ManagePage() {
                             </td>
 
                             <td className="py-3.5 px-4 whitespace-nowrap">
-                              {sslStatus !== "none" ? (
-                                <Badge
-                                  variant="outline"
-                                  title={t("dashboard.sslWarningTooltip", { days: warnDays })}
-                                  className={`text-[11px] px-2 py-0.5 bg-transparent ${
-                                    sslStatus === "expired"
-                                      ? "border-red-500/70 text-red-600 dark:text-red-400"
-                                      : sslStatus === "warning"
-                                      ? "border-amber-500/70 text-amber-600 dark:text-amber-400"
-                                      : "border-sky-500/70 text-sky-600 dark:text-sky-400"
-                                  }`}
-                                >
-                                  <Lock className="h-3 w-3" />
-                                  {sslStatus === "expired"
-                                    ? t("dashboard.sslExpired")
-                                    : `${m.ssl_days_left}d (≤${warnDays}d)`}
-                                </Badge>
+                              {m.check_ssl && m.ssl_days_left !== null ? (
+                                <SSLBadge
+                                  checkSSL={m.check_ssl}
+                                  daysLeft={m.ssl_days_left}
+                                  warningDays={m.ssl_warning_days}
+                                  expiryAt={m.ssl_expiry_at}
+                                  issuer={m.ssl_issuer}
+                                  showThresholdInLabel
+                                />
                               ) : (
                                 <span className="text-xs text-muted-foreground">—</span>
                               )}

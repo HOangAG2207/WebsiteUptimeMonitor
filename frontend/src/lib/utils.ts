@@ -20,28 +20,48 @@ export function formatDuration(seconds: number): string {
   return parts.join(" ");
 }
 
+export function getDateLocale(locale: Locale): string {
+  if (locale === "en") return "en-US";
+  if (locale === "zh") return "zh-CN";
+  return "vi-VN";
+}
+
 export function formatRelativeTime(iso?: string | null, locale: Locale = "vi"): string {
-  if (!iso) return locale === "en" ? "Not checked yet" : "Chưa kiểm tra";
+  if (!iso) {
+    if (locale === "en") return "Not checked yet";
+    if (locale === "zh") return "尚未检查";
+    return "Chưa kiểm tra";
+  }
   const date = new Date(iso);
   const diffSec = Math.max(0, Math.floor((Date.now() - date.getTime()) / 1000));
-  if (diffSec < 10) return locale === "en" ? "Just now" : "Vừa xong";
+  if (diffSec < 10) {
+    if (locale === "en") return "Just now";
+    if (locale === "zh") return "刚刚";
+    return "Vừa xong";
+  }
   if (diffSec < 60) {
-    return locale === "en" ? `${diffSec}s ago` : `${diffSec} giây trước`;
+    if (locale === "en") return `${diffSec}s ago`;
+    if (locale === "zh") return `${diffSec}秒前`;
+    return `${diffSec} giây trước`;
   }
   if (diffSec < 3600) {
     const mins = Math.floor(diffSec / 60);
-    return locale === "en" ? `${mins}m ago` : `${mins} phút trước`;
+    if (locale === "en") return `${mins}m ago`;
+    if (locale === "zh") return `${mins}分钟前`;
+    return `${mins} phút trước`;
   }
   if (diffSec < 86400) {
     const hrs = Math.floor(diffSec / 3600);
-    return locale === "en" ? `${hrs}h ago` : `${hrs} giờ trước`;
+    if (locale === "en") return `${hrs}h ago`;
+    if (locale === "zh") return `${hrs}小时前`;
+    return `${hrs} giờ trước`;
   }
-  return date.toLocaleString(locale === "en" ? "en-US" : "vi-VN");
+  return date.toLocaleString(getDateLocale(locale));
 }
 
 export function formatDateTime(iso?: string | null, locale: Locale = "vi"): string {
   if (!iso) return "—";
-  return new Date(iso).toLocaleString(locale === "en" ? "en-US" : "vi-VN", {
+  return new Date(iso).toLocaleString(getDateLocale(locale), {
     day: "2-digit",
     month: "2-digit",
     year: "numeric",
