@@ -30,10 +30,42 @@ func (m *UserModel) toEntity() entity.User {
 	}
 }
 
+type MonitorGroupModel struct {
+	ID        uint   `gorm:"primaryKey"`
+	Name      string `gorm:"size:80;uniqueIndex;not null"`
+	SortOrder int    `gorm:"not null;default:0;index"`
+	CreatedAt time.Time
+	UpdatedAt time.Time
+}
+
+func (MonitorGroupModel) TableName() string { return "monitor_groups" }
+
+func (m *MonitorGroupModel) toEntity() entity.MonitorGroup {
+	return entity.MonitorGroup{
+		ID:        m.ID,
+		Name:      m.Name,
+		SortOrder: m.SortOrder,
+		CreatedAt: m.CreatedAt,
+		UpdatedAt: m.UpdatedAt,
+	}
+}
+
+func monitorGroupFromEntity(e *entity.MonitorGroup) MonitorGroupModel {
+	return MonitorGroupModel{
+		ID:        e.ID,
+		Name:      e.Name,
+		SortOrder: e.SortOrder,
+		CreatedAt: e.CreatedAt,
+		UpdatedAt: e.UpdatedAt,
+	}
+}
+
 type MonitorModel struct {
-	ID                 uint       `gorm:"primaryKey"`
-	Name               string     `gorm:"size:120;not null"`
-	GroupName          string     `gorm:"size:80;default:'';index"`
+	ID                 uint               `gorm:"primaryKey"`
+	Name               string             `gorm:"size:120;not null"`
+	GroupID            *uint              `gorm:"index"`
+	Group              *MonitorGroupModel `gorm:"foreignKey:GroupID;constraint:OnDelete:SET NULL"`
+	GroupName          string             `gorm:"size:80;default:'';index"`
 	URL                string     `gorm:"size:2048;not null"`
 	Method             string     `gorm:"size:10;not null;default:'GET'"`
 	ExpectedStatus     int        `gorm:"not null;default:200"`
@@ -63,10 +95,19 @@ func (m *MonitorModel) toEntity() entity.Monitor {
 	if warnDays <= 0 {
 		warnDays = 14
 	}
+	groupName := m.GroupName
+	var groupEntity *entity.MonitorGroup
+	if m.Group != nil {
+		ge := m.Group.toEntity()
+		groupEntity = &ge
+		groupName = ge.Name
+	}
 	return entity.Monitor{
 		ID:                 m.ID,
 		Name:               m.Name,
-		GroupName:          m.GroupName,
+		GroupID:            m.GroupID,
+		Group:              groupEntity,
+		GroupName:          groupName,
 		URL:                m.URL,
 		Method:             m.Method,
 		ExpectedStatus:     m.ExpectedStatus,
@@ -98,6 +139,7 @@ func monitorFromEntity(e *entity.Monitor) MonitorModel {
 	return MonitorModel{
 		ID:                 e.ID,
 		Name:               e.Name,
+		GroupID:            e.GroupID,
 		GroupName:          e.GroupName,
 		URL:                e.URL,
 		Method:             e.Method,

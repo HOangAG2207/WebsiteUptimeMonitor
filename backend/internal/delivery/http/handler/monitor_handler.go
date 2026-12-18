@@ -20,6 +20,7 @@ func NewMonitorHandler(monitorUC *usecase.MonitorUseCase) *MonitorHandler {
 
 type monitorRequest struct {
 	Name            string `json:"name" binding:"required,max=120"`
+	GroupID         *uint  `json:"group_id"`
 	GroupName       string `json:"group_name" binding:"max=80"`
 	URL             string `json:"url" binding:"required,max=2048"`
 	Method          string `json:"method"`
@@ -35,6 +36,7 @@ type monitorRequest struct {
 func (r monitorRequest) toInput() usecase.MonitorInput {
 	return usecase.MonitorInput{
 		Name:            r.Name,
+		GroupID:         r.GroupID,
 		GroupName:       r.GroupName,
 		URL:             r.URL,
 		Method:          r.Method,

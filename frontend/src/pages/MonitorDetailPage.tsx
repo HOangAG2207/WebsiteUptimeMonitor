@@ -204,11 +204,11 @@ export function MonitorDetailPage() {
         <Card
           className={
             sslStatus === "expired"
-              ? "border-red-500/40"
+              ? "border-red-500/60"
               : sslStatus === "warning"
-              ? "border-amber-500/40"
+              ? "border-amber-500/60"
               : sslStatus === "valid"
-              ? "border-emerald-500/30"
+              ? "border-sky-500/50"
               : undefined
           }
         >
@@ -222,7 +222,7 @@ export function MonitorDetailPage() {
                     : sslStatus === "warning"
                     ? "text-amber-500"
                     : sslStatus === "valid"
-                    ? "text-emerald-500"
+                    ? "text-sky-500"
                     : "text-muted-foreground"
                 }`}
               />
@@ -231,11 +231,11 @@ export function MonitorDetailPage() {
               <span
                 className={`text-xl sm:text-2xl font-bold ${
                   sslStatus === "expired"
-                    ? "text-red-500 dark:text-red-400"
+                    ? "text-red-600 dark:text-red-400"
                     : sslStatus === "warning"
-                    ? "text-amber-500 dark:text-amber-400"
+                    ? "text-amber-600 dark:text-amber-400"
                     : sslStatus === "valid"
-                    ? "text-emerald-600 dark:text-emerald-400"
+                    ? "text-sky-600 dark:text-sky-400"
                     : ""
                 }`}
               >
@@ -247,14 +247,14 @@ export function MonitorDetailPage() {
               </span>
               {sslStatus !== "none" && (
                 <Badge
-                  variant={
+                  variant="outline"
+                  className={`text-[11px] px-2 py-0.5 bg-transparent ${
                     sslStatus === "expired"
-                      ? "destructive"
+                      ? "border-red-500/70 text-red-600 dark:text-red-400"
                       : sslStatus === "warning"
-                      ? "warning"
-                      : "success"
-                  }
-                  className="text-[11px] px-2 py-0.5"
+                      ? "border-amber-500/70 text-amber-600 dark:text-amber-400"
+                      : "border-sky-500/70 text-sky-600 dark:text-sky-400"
+                  }`}
                 >
                   {sslStatus === "expired"
                     ? t("detail.sslStatusExpired")

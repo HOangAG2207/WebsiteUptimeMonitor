@@ -9,10 +9,12 @@ const (
 )
 
 type Monitor struct {
-	ID                 uint       `json:"id"`
-	Name               string     `json:"name"`
-	GroupName          string     `json:"group_name"`
-	URL                string     `json:"url"`
+	ID                 uint          `json:"id"`
+	Name               string        `json:"name"`
+	GroupID            *uint         `json:"group_id"`
+	Group              *MonitorGroup `json:"group,omitempty"`
+	GroupName          string        `json:"group_name"`
+	URL                string        `json:"url"`
 	Method             string     `json:"method"`
 	ExpectedStatus     int        `json:"expected_status"`
 	IntervalSeconds    int        `json:"interval_seconds"`

@@ -5,6 +5,7 @@ import {
   AlertTriangle,
   ChevronDown,
   KeyRound,
+  Layers,
   LogOut,
   Moon,
   Settings,
@@ -48,6 +49,7 @@ export function Layout() {
 
   const navItems = [
     { to: "/", label: t("nav.dashboard"), icon: Activity, end: true },
+    { to: "/manage", label: t("nav.manage"), icon: Layers, end: false },
     { to: "/incidents", label: t("nav.incidents"), icon: AlertTriangle, end: false },
     { to: "/settings", label: t("nav.settings"), icon: Settings, end: false },
   ];

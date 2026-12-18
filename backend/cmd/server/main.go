@@ -32,6 +32,7 @@ func main() {
 
 	healthChecker := postgres.NewHealthChecker(db)
 	userRepo := postgres.NewUserRepository(db)
+	groupRepo := postgres.NewMonitorGroupRepository(db)
 	monitorRepo := postgres.NewMonitorRepository(db)
 	checkRepo := postgres.NewCheckResultRepository(db)
 	incidentRepo := postgres.NewIncidentRepository(db)
@@ -47,7 +48,8 @@ func main() {
 		cfg.CheckerWorkers,
 		cfg.CheckerTickSeconds,
 	)
-	monitorUC := usecase.NewMonitorUseCase(monitorRepo, checkRepo, checkerUC)
+	groupUC := usecase.NewMonitorGroupUseCase(groupRepo)
+	monitorUC := usecase.NewMonitorUseCase(monitorRepo, groupRepo, checkRepo, checkerUC)
 	dashboardUC := usecase.NewDashboardUseCase(monitorRepo, checkRepo, incidentRepo)
 	incidentUC := usecase.NewIncidentUseCase(incidentRepo)
 
@@ -60,9 +62,10 @@ func main() {
 		TokenService:     tokenService,
 		HealthHandler:    handler.NewHealthHandler(healthChecker),
 		AuthHandler:      handler.NewAuthHandler(authUC),
-		DashboardHandler: handler.NewDashboardHandler(dashboardUC),
-		MonitorHandler:   handler.NewMonitorHandler(monitorUC),
-		IncidentHandler:  handler.NewIncidentHandler(incidentUC),
+		DashboardHandler:    handler.NewDashboardHandler(dashboardUC),
+		MonitorGroupHandler: handler.NewMonitorGroupHandler(groupUC),
+		MonitorHandler:      handler.NewMonitorHandler(monitorUC),
+		IncidentHandler:     handler.NewIncidentHandler(incidentUC),
 	})
 
 	srv := &http.Server{

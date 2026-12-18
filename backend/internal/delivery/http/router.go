@@ -14,9 +14,10 @@ type RouterDependencies struct {
 	TokenService     service.TokenService
 	HealthHandler    *handler.HealthHandler
 	AuthHandler      *handler.AuthHandler
-	DashboardHandler *handler.DashboardHandler
-	MonitorHandler   *handler.MonitorHandler
-	IncidentHandler  *handler.IncidentHandler
+	DashboardHandler    *handler.DashboardHandler
+	MonitorGroupHandler *handler.MonitorGroupHandler
+	MonitorHandler      *handler.MonitorHandler
+	IncidentHandler     *handler.IncidentHandler
 }
 
 func NewRouter(deps RouterDependencies) *gin.Engine {
@@ -36,6 +37,11 @@ func NewRouter(deps RouterDependencies) *gin.Engine {
 			protected.PUT("/auth/password", deps.AuthHandler.ChangePassword)
 
 			protected.GET("/dashboard/summary", deps.DashboardHandler.Summary)
+
+			protected.GET("/groups", deps.MonitorGroupHandler.List)
+			protected.POST("/groups", deps.MonitorGroupHandler.Create)
+			protected.PUT("/groups/:id", deps.MonitorGroupHandler.Update)
+			protected.DELETE("/groups/:id", deps.MonitorGroupHandler.Delete)
 
 			protected.GET("/monitors", deps.MonitorHandler.List)
 			protected.POST("/monitors", deps.MonitorHandler.Create)

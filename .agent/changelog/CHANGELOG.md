@@ -2,6 +2,41 @@
 
 Mọi phân tích, quyết định kiến trúc và thay đổi mã nguồn trong dự án đều được ghi nhận tại đây.
 
+## [2026-12-18] — Thứ tự hiển thị nhóm (`sort_order`) & Thu gọn / Mở rộng nhóm trên Tổng quan
+
+### Thay đổi Backend (`backend/`)
+- Bổ sung cột `sort_order` (`default: 0`, có index) vào bảng `monitor_groups` và sắp xếp `FindAll` theo `sort_order ASC, name ASC`.
+
+### Thay đổi Frontend (`frontend/`)
+- Cập nhật [ManagePage.tsx](../../frontend/src/pages/ManagePage.tsx) thêm ô **Thứ tự hiển thị** khi tạo/sửa nhóm và badge thứ tự trên từng nhóm.
+- Cập nhật [DashboardPage.tsx](../../frontend/src/pages/DashboardPage.tsx): Sắp xếp các nhóm theo `sort_order`, mặc định **luôn thu gọn** khi vào trang và cho phép bấm vào từng thanh nhóm để **thu gọn / mở rộng** danh sách website (hiển thị tóm tắt số lượng UP/DOWN ngay trên thanh tiêu đề nhóm) kèm nút **Thu gọn tất cả / Mở rộng tất cả**.
+
+## [2026-12-18] — Nhập 102 website xã/phường/đặc khu An Giang & Gỡ form đổi mật khẩu khỏi tab Tài khoản
+
+### Thay đổi Dữ liệu & Frontend
+- Nhập 102 website từ `danh_sach_102_dvhc_an_giang_website_monitor.xlsx` vào nhóm **Cổng thông tin điện tử** trên PostgreSQL (`monitor_groups` + `monitors`).
+- Gỡ bỏ khung đổi mật khẩu trên [SettingsPage.tsx](../../frontend/src/pages/SettingsPage.tsx) (giữ duy nhất trong dropdown tài khoản góc trên bên phải).
+
+## [2026-12-18] — Tách trang Quản lý Website & Nhóm (`/manage`)
+
+### Thay đổi Frontend (`frontend/src/`)
+- Tạo trang riêng [ManagePage.tsx](../../frontend/src/pages/ManagePage.tsx) (route `/manage`, mục **Quản lý** trên thanh điều hướng [Layout.tsx](../../frontend/src/components/Layout.tsx)) gồm 2 tab:
+  - **Website**: Bảng danh sách cấu hình đầy đủ (Tên, Nhóm, Method/HTTP/Chu kỳ, SSL, Trạng thái) kèm tìm kiếm, lọc nhóm/trạng thái và các nút Thêm Website / Kiểm tra ngay / Tạm dừng / Sửa / Xóa.
+  - **Nhóm trang web**: Form tạo/đổi tên nhóm (chỉ gồm tên nhóm gọn nhẹ) và danh sách các nhóm kèm số lượng website trực thuộc.
+- Tinh gọn [DashboardPage.tsx](../../frontend/src/pages/DashboardPage.tsx) thành bảng theo dõi trạng thái trực tiếp (KPI, cảnh báo sự cố/SSL, thanh Heartbeat, nút kiểm tra nhanh và nút chuyển sang trang Quản lý).
+
+## [2026-12-18] — Bảng `monitor_groups` trong PostgreSQL & Quản lý nhóm CRUD
+
+### Thay đổi Backend (`backend/`)
+- Tạo bảng `monitor_groups` (`id`, `name` unique, `description`, `color`, `created_at`, `updated_at`) và khóa ngoại `monitors.group_id` (`ON DELETE SET NULL`):
+  - Domain: [monitor_group.go](../../backend/internal/domain/entity/monitor_group.go), [monitor_group_repository.go](../../backend/internal/domain/repository/monitor_group_repository.go).
+  - Infrastructure: [models.go](../../backend/internal/infrastructure/persistence/postgres/models.go), [monitor_group_repo.go](../../backend/internal/infrastructure/persistence/postgres/monitor_group_repo.go), [db.go](../../backend/internal/infrastructure/persistence/postgres/db.go), [monitor_repo.go](../../backend/internal/infrastructure/persistence/postgres/monitor_repo.go) (`Preload("Group")`).
+  - UseCase & Delivery: [monitor_group_usecase.go](../../backend/internal/usecase/monitor_group_usecase.go), [monitor_group_handler.go](../../backend/internal/delivery/http/handler/monitor_group_handler.go), [router.go](../../backend/internal/delivery/http/router.go) (`GET/POST/PUT/DELETE /api/groups`), [main.go](../../backend/cmd/server/main.go).
+
+### Thay đổi Frontend (`frontend/`)
+- Tạo [GroupManagerDialog.tsx](../../frontend/src/components/GroupManagerDialog.tsx) cho phép tạo, sửa tên/mô tả/màu sắc và xóa nhóm trực tiếp từ Dashboard.
+- Cập nhật [MonitorDialog.tsx](../../frontend/src/components/MonitorDialog.tsx) chọn nhóm từ danh sách DB kèm nút `+` tạo nhanh nhóm mới ngay trong form, và cập nhật [DashboardPage.tsx](../../frontend/src/pages/DashboardPage.tsx) lọc & hiển thị theo `group_id`.
+
 ## [2026-12-18] — Phân nhóm Website, Màu trạng thái SSL & Cảnh báo SSL tùy chỉnh số ngày
 
 ### Thay đổi Backend (`backend/`)
@@ -12,7 +47,7 @@ Mọi phân tích, quyết định kiến trúc và thay đổi mã nguồn tron
 - Cập nhật [MonitorDialog.tsx](../../frontend/src/components/MonitorDialog.tsx) thêm ô **Nhóm trang web** (gợi ý tự động các nhóm hiện có qua `<datalist>`) và ô **Cảnh báo SSL trước (ngày)** khi bật kiểm tra SSL.
 - Cập nhật [DashboardPage.tsx](../../frontend/src/pages/DashboardPage.tsx) & [MonitorDetailPage.tsx](../../frontend/src/pages/MonitorDetailPage.tsx):
   - Hiển thị phân nhóm trang web cùng bộ lọc nhóm và bộ lọc **SSL cảnh báo**.
-  - Màu trạng thái SSL rõ ràng: **Xanh lá** (An toàn), **Vàng/Cam** (Sắp hết hạn ≤ ngưỡng ngày), **Đỏ** (Đã hết hạn).
+  - Màu trạng thái SSL dạng viền (`outline`, nền trong suốt): **Xanh dương** (còn hạn), **Vàng** (trong ngưỡng cảnh báo ≤ `ssl_warning_days`), **Đỏ** (đã hết hạn).
   - Thêm banner cảnh báo màu vàng trên Dashboard khi có website sắp/đã hết hạn SSL.
 
 ## [2026-12-18] — Dropdown tài khoản (Đổi mật khẩu & Đăng xuất), Locale Dropdown & Sửa `tsconfig`

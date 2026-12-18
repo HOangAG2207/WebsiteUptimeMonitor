@@ -4,6 +4,7 @@ import type {
   Incident,
   Monitor,
   MonitorFormValues,
+  MonitorGroup,
   MonitorStats,
   User,
 } from "@/types";
@@ -81,6 +82,23 @@ export const api = {
     request<{ message: string }>(`/api/users/${id}`, { method: "DELETE" }),
 
   dashboardSummary: () => request<DashboardSummary>("/api/dashboard/summary"),
+
+  listGroups: () => request<{ groups: MonitorGroup[] }>("/api/groups"),
+
+  createGroup: (payload: { name: string; sort_order?: number }) =>
+    request<{ group: MonitorGroup }>("/api/groups", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }),
+
+  updateGroup: (id: number, payload: { name: string; sort_order?: number }) =>
+    request<{ group: MonitorGroup }>(`/api/groups/${id}`, {
+      method: "PUT",
+      body: JSON.stringify(payload),
+    }),
+
+  deleteGroup: (id: number) =>
+    request<{ message: string }>(`/api/groups/${id}`, { method: "DELETE" }),
 
   listMonitors: () => request<{ monitors: Monitor[] }>("/api/monitors"),
 

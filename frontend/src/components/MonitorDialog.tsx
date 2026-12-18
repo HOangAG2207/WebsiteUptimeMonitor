@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from "react";
+import { Plus } from "lucide-react";
 import {
   Dialog,
   DialogContent,
@@ -11,19 +12,21 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { useLocale } from "@/context/LocaleContext";
-import type { Monitor, MonitorFormValues } from "@/types";
+import { api } from "@/lib/api";
+import type { Monitor, MonitorFormValues, MonitorGroup } from "@/types";
 
 interface MonitorDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   initial?: Monitor | null;
-  existingGroups?: string[];
+  groups?: MonitorGroup[];
+  onGroupCreated?: (group: MonitorGroup) => void;
   onSubmit: (values: MonitorFormValues) => Promise<void>;
 }
 
 const DEFAULT_FORM: MonitorFormValues = {
   name: "",
-  group_name: "",
+  group_id: null,
   url: "https://",
   method: "GET",
   expected_status: 200,
@@ -39,21 +42,27 @@ export function MonitorDialog({
   open,
   onOpenChange,
   initial,
-  existingGroups = [],
+  groups = [],
+  onGroupCreated,
   onSubmit,
 }: MonitorDialogProps) {
   const { t } = useLocale();
   const [form, setForm] = useState<MonitorFormValues>(DEFAULT_FORM);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
+  const [addingGroup, setAddingGroup] = useState(false);
+  const [quickGroupName, setQuickGroupName] = useState("");
+  const [creatingGroup, setCreatingGroup] = useState(false);
 
   useEffect(() => {
     if (open) {
       setError("");
+      setAddingGroup(false);
+      setQuickGroupName("");
       if (initial) {
         setForm({
           name: initial.name,
-          group_name: initial.group_name || "",
+          group_id: initial.group_id ?? null,
           url: initial.url,
           method: initial.method,
           expected_status: initial.expected_status,
@@ -69,6 +78,24 @@ export function MonitorDialog({
       }
     }
   }, [open, initial]);
+
+  const handleQuickCreateGroup = async () => {
+    const trimmed = quickGroupName.trim();
+    if (!trimmed) return;
+    setError("");
+    setCreatingGroup(true);
+    try {
+      const res = await api.createGroup({ name: trimmed });
+      onGroupCreated?.(res.group);
+      setForm((prev) => ({ ...prev, group_id: res.group.id }));
+      setQuickGroupName("");
+      setAddingGroup(false);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : t("common.errorGeneric"));
+    } finally {
+      setCreatingGroup(false);
+    }
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -115,20 +142,60 @@ export function MonitorDialog({
 
             <div className="space-y-1.5">
               <Label htmlFor="m-group">{t("monitorDialog.groupLabel")}</Label>
-              <Input
-                id="m-group"
-                list="monitor-groups-list"
-                maxLength={80}
-                placeholder={t("monitorDialog.groupPlaceholder")}
-                value={form.group_name}
-                onChange={(e) => setForm({ ...form, group_name: e.target.value })}
-              />
-              {existingGroups.length > 0 && (
-                <datalist id="monitor-groups-list">
-                  {existingGroups.map((g) => (
-                    <option key={g} value={g} />
+              <div className="flex items-center gap-1.5">
+                <select
+                  id="m-group"
+                  value={form.group_id ?? ""}
+                  onChange={(e) =>
+                    setForm({
+                      ...form,
+                      group_id: e.target.value ? Number(e.target.value) : null,
+                    })
+                  }
+                  className="flex h-10 w-full rounded-lg border border-input bg-background px-3 py-1.5 text-sm shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                >
+                  <option value="">{t("monitorDialog.noGroup")}</option>
+                  {groups.map((g) => (
+                    <option key={g.id} value={g.id}>
+                      {g.name}
+                    </option>
                   ))}
-                </datalist>
+                </select>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="icon"
+                  title={t("monitorDialog.quickAddGroup")}
+                  onClick={() => setAddingGroup((prev) => !prev)}
+                  className="shrink-0 h-10 w-10"
+                >
+                  <Plus className="h-4 w-4" />
+                </Button>
+              </div>
+              {addingGroup && (
+                <div className="flex items-center gap-1.5 pt-1">
+                  <Input
+                    maxLength={80}
+                    placeholder={t("monitorDialog.quickGroupPlaceholder")}
+                    value={quickGroupName}
+                    onChange={(e) => setQuickGroupName(e.target.value)}
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter") {
+                        e.preventDefault();
+                        void handleQuickCreateGroup();
+                      }
+                    }}
+                  />
+                  <Button
+                    type="button"
+                    size="sm"
+                    disabled={creatingGroup || !quickGroupName.trim()}
+                    onClick={handleQuickCreateGroup}
+                    className="shrink-0"
+                  >
+                    {t("groups.createBtn")}
+                  </Button>
+                </div>
               )}
             </div>
 

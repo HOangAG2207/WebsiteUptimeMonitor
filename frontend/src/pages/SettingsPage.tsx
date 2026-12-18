@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { KeyRound, Trash2, UserPlus, Users } from "lucide-react";
+import { ShieldCheck, Trash2, UserPlus, Users } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
 import { useLocale } from "@/context/LocaleContext";
 import { api } from "@/lib/api";
@@ -14,12 +14,6 @@ export function SettingsPage() {
   const { user } = useAuth();
   const { t } = useLocale();
   const isAdmin = user?.role === "admin";
-
-  // Change password state
-  const [currentPassword, setCurrentPassword] = useState("");
-  const [newPassword, setNewPassword] = useState("");
-  const [pwMsg, setPwMsg] = useState<{ type: "ok" | "err"; text: string } | null>(null);
-  const [pwLoading, setPwLoading] = useState(false);
 
   // Admin users state
   const [users, setUsers] = useState<User[]>([]);
@@ -42,25 +36,6 @@ export function SettingsPage() {
   useEffect(() => {
     loadUsers();
   }, [isAdmin]);
-
-  const handleChangePassword = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setPwMsg(null);
-    setPwLoading(true);
-    try {
-      await api.changePassword(currentPassword, newPassword);
-      setPwMsg({ type: "ok", text: t("settings.passwordSuccess") });
-      setCurrentPassword("");
-      setNewPassword("");
-    } catch (err) {
-      setPwMsg({
-        type: "err",
-        text: err instanceof Error ? err.message : t("settings.passwordFailed"),
-      });
-    } finally {
-      setPwLoading(false);
-    }
-  };
 
   const handleCreateUser = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -103,59 +78,7 @@ export function SettingsPage() {
         <p className="text-sm text-muted-foreground">{t("settings.subtitle")}</p>
       </div>
 
-      {/* Change Password */}
-      <Card className="max-w-xl">
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2 text-base">
-            <KeyRound className="h-4 w-4 text-primary" /> {t("settings.changePasswordTitle")}
-          </CardTitle>
-          <CardDescription>
-            {t("settings.loggedInAs")} <strong>{user?.username}</strong> ({user?.email})
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          <form onSubmit={handleChangePassword} className="space-y-4">
-            {pwMsg && (
-              <div
-                className={`rounded-lg border px-3 py-2 text-sm ${
-                  pwMsg.type === "ok"
-                    ? "border-emerald-500/40 bg-emerald-500/10 text-emerald-500 dark:text-emerald-400"
-                    : "border-red-500/40 bg-red-500/10 text-red-500 dark:text-red-400"
-                }`}
-              >
-                {pwMsg.text}
-              </div>
-            )}
-            <div className="space-y-1.5">
-              <Label htmlFor="cur-pw">{t("settings.currentPassword")}</Label>
-              <Input
-                id="cur-pw"
-                type="password"
-                required
-                value={currentPassword}
-                onChange={(e) => setCurrentPassword(e.target.value)}
-              />
-            </div>
-            <div className="space-y-1.5">
-              <Label htmlFor="new-pw">{t("settings.newPassword")}</Label>
-              <Input
-                id="new-pw"
-                type="password"
-                minLength={6}
-                required
-                value={newPassword}
-                onChange={(e) => setNewPassword(e.target.value)}
-              />
-            </div>
-            <Button type="submit" disabled={pwLoading}>
-              {pwLoading ? t("settings.updating") : t("settings.updatePassword")}
-            </Button>
-          </form>
-        </CardContent>
-      </Card>
-
-      {/* Admin Internal Users */}
-      {isAdmin && (
+      {isAdmin ? (
         <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
           <Card>
             <CardHeader>
@@ -262,6 +185,18 @@ export function SettingsPage() {
             </CardContent>
           </Card>
         </div>
+      ) : (
+        <Card className="max-w-xl">
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2 text-base">
+              <ShieldCheck className="h-4 w-4 text-primary" /> {user?.username}
+            </CardTitle>
+            <CardDescription>
+              {t("settings.loggedInAs")} <strong>{user?.username}</strong> ({user?.email}) —{" "}
+              {t("settings.createUserDesc")}
+            </CardDescription>
+          </CardHeader>
+        </Card>
       )}
     </div>
   );

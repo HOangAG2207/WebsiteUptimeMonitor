@@ -28,6 +28,7 @@ func ConnectAndMigrate(cfg *config.Config, hasher service.PasswordHasher) (*gorm
 
 	if err := db.AutoMigrate(
 		&UserModel{},
+		&MonitorGroupModel{},
 		&MonitorModel{},
 		&CheckResultModel{},
 		&IncidentModel{},

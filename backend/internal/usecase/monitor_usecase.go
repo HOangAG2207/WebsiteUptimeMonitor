@@ -16,17 +16,20 @@ import (
 
 type MonitorUseCase struct {
 	monitorRepo repository.MonitorRepository
+	groupRepo   repository.MonitorGroupRepository
 	checkRepo   repository.CheckResultRepository
 	checkerUC   *CheckerUseCase
 }
 
 func NewMonitorUseCase(
 	monitorRepo repository.MonitorRepository,
+	groupRepo repository.MonitorGroupRepository,
 	checkRepo repository.CheckResultRepository,
 	checkerUC *CheckerUseCase,
 ) *MonitorUseCase {
 	return &MonitorUseCase{
 		monitorRepo: monitorRepo,
+		groupRepo:   groupRepo,
 		checkRepo:   checkRepo,
 		checkerUC:   checkerUC,
 	}
@@ -34,6 +37,7 @@ func NewMonitorUseCase(
 
 type MonitorInput struct {
 	Name            string
+	GroupID         *uint
 	GroupName       string
 	URL             string
 	Method          string
@@ -151,9 +155,22 @@ func (u *MonitorUseCase) Create(ctx context.Context, actorID uint, input Monitor
 		isActive = *input.IsActive
 	}
 
+	var resolvedGroupID *uint
+	resolvedGroupName := ""
+	if input.GroupID != nil && *input.GroupID > 0 {
+		grp, err := u.groupRepo.FindByID(ctx, *input.GroupID)
+		if err != nil {
+			return nil, fmt.Errorf("%w: selected group not found", domain.ErrInvalidInput)
+		}
+		gid := grp.ID
+		resolvedGroupID = &gid
+		resolvedGroupName = grp.Name
+	}
+
 	monitor := &entity.Monitor{
 		Name:            input.Name,
-		GroupName:       input.GroupName,
+		GroupID:         resolvedGroupID,
+		GroupName:       resolvedGroupName,
 		URL:             input.URL,
 		Method:          input.Method,
 		ExpectedStatus:  input.ExpectedStatus,
@@ -188,8 +205,21 @@ func (u *MonitorUseCase) Update(ctx context.Context, id uint, input MonitorInput
 		return nil, err
 	}
 
+	var resolvedGroupID *uint
+	resolvedGroupName := ""
+	if input.GroupID != nil && *input.GroupID > 0 {
+		grp, err := u.groupRepo.FindByID(ctx, *input.GroupID)
+		if err != nil {
+			return nil, fmt.Errorf("%w: selected group not found", domain.ErrInvalidInput)
+		}
+		gid := grp.ID
+		resolvedGroupID = &gid
+		resolvedGroupName = grp.Name
+	}
+
 	monitor.Name = input.Name
-	monitor.GroupName = input.GroupName
+	monitor.GroupID = resolvedGroupID
+	monitor.GroupName = resolvedGroupName
 	monitor.URL = input.URL
 	monitor.Method = input.Method
 	monitor.ExpectedStatus = input.ExpectedStatus

@@ -21,7 +21,7 @@ func NewMonitorRepository(db *gorm.DB) *MonitorRepository {
 
 func (r *MonitorRepository) FindAll(ctx context.Context) ([]entity.Monitor, error) {
 	var rows []MonitorModel
-	if err := r.db.WithContext(ctx).Order("id DESC").Find(&rows).Error; err != nil {
+	if err := r.db.WithContext(ctx).Preload("Group").Order("id DESC").Find(&rows).Error; err != nil {
 		return nil, err
 	}
 	out := make([]entity.Monitor, len(rows))
@@ -45,7 +45,7 @@ func (r *MonitorRepository) FindActive(ctx context.Context) ([]entity.Monitor, e
 
 func (r *MonitorRepository) FindByID(ctx context.Context, id uint) (*entity.Monitor, error) {
 	var m MonitorModel
-	err := r.db.WithContext(ctx).First(&m, id).Error
+	err := r.db.WithContext(ctx).Preload("Group").First(&m, id).Error
 	if errors.Is(err, gorm.ErrRecordNotFound) {
 		return nil, domain.ErrNotFound
 	}
@@ -61,6 +61,9 @@ func (r *MonitorRepository) Create(ctx context.Context, monitor *entity.Monitor)
 	if err := r.db.WithContext(ctx).Create(&m).Error; err != nil {
 		return err
 	}
+	if m.GroupID != nil {
+		_ = r.db.WithContext(ctx).Preload("Group").First(&m, m.ID).Error
+	}
 	*monitor = m.toEntity()
 	return nil
 }
@@ -69,6 +72,9 @@ func (r *MonitorRepository) Update(ctx context.Context, monitor *entity.Monitor)
 	m := monitorFromEntity(monitor)
 	if err := r.db.WithContext(ctx).Save(&m).Error; err != nil {
 		return err
+	}
+	if m.GroupID != nil {
+		_ = r.db.WithContext(ctx).Preload("Group").First(&m, m.ID).Error
 	}
 	*monitor = m.toEntity()
 	return nil

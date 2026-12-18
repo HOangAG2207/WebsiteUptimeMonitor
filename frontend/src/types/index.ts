@@ -14,9 +14,19 @@ export interface HeartbeatPoint {
   checked_at: string;
 }
 
+export interface MonitorGroup {
+  id: number;
+  name: string;
+  sort_order: number;
+  created_at: string;
+  updated_at: string;
+}
+
 export interface Monitor {
   id: number;
   name: string;
+  group_id: number | null;
+  group?: MonitorGroup | null;
   group_name: string;
   url: string;
   method: "GET" | "HEAD" | "POST";
@@ -43,7 +53,7 @@ export interface Monitor {
 
 export interface MonitorFormValues {
   name: string;
-  group_name: string;
+  group_id: number | null;
   url: string;
   method: "GET" | "HEAD" | "POST";
   expected_status: number;

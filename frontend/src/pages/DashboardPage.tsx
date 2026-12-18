@@ -4,28 +4,25 @@ import {
   Activity,
   AlertTriangle,
   CheckCircle2,
+  ChevronDown,
   Clock,
   ExternalLink,
   Folder,
+  Layers,
   Lock,
-  Pause,
-  Pencil,
-  Play,
   Plus,
   RefreshCw,
   Search,
   ShieldAlert,
-  Trash2,
   XCircle,
 } from "lucide-react";
 import { api } from "@/lib/api";
-import type { DashboardSummary, Monitor, MonitorFormValues } from "@/types";
+import type { DashboardSummary, Monitor, MonitorGroup } from "@/types";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { HeartbeatBar } from "@/components/HeartbeatBar";
-import { MonitorDialog } from "@/components/MonitorDialog";
 import { useLocale } from "@/context/LocaleContext";
 import { formatRelativeTime, getSSLStatus } from "@/lib/utils";
 
@@ -33,24 +30,26 @@ export function DashboardPage() {
   const { locale, t } = useLocale();
   const [summary, setSummary] = useState<DashboardSummary | null>(null);
   const [monitors, setMonitors] = useState<Monitor[]>([]);
+  const [groups, setGroups] = useState<MonitorGroup[]>([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [checkingId, setCheckingId] = useState<number | null>(null);
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState<"all" | "up" | "down" | "paused" | "ssl_warning">("all");
   const [groupFilter, setGroupFilter] = useState<string>("__all__");
-  const [dialogOpen, setDialogOpen] = useState(false);
-  const [editingMonitor, setEditingMonitor] = useState<Monitor | null>(null);
+  const [expandedGroups, setExpandedGroups] = useState<Record<string, boolean>>({});
 
   const loadData = useCallback(async (silent = false) => {
     if (!silent) setRefreshing(true);
     try {
-      const [sumRes, monRes] = await Promise.all([
+      const [sumRes, monRes, grpRes] = await Promise.all([
         api.dashboardSummary(),
         api.listMonitors(),
+        api.listGroups(),
       ]);
       setSummary(sumRes);
       setMonitors(monRes.monitors);
+      setGroups(grpRes.groups);
     } catch (err) {
       console.error("Failed to load dashboard:", err);
     } finally {
@@ -65,16 +64,14 @@ export function DashboardPage() {
     return () => clearInterval(timer);
   }, [loadData]);
 
-  const existingGroups = useMemo(() => {
-    const set = new Set<string>();
-    monitors.forEach((m) => {
-      if (m.group_name?.trim()) set.add(m.group_name.trim());
-    });
-    return Array.from(set).sort((a, b) => a.localeCompare(b));
-  }, [monitors]);
+  const groupById = useMemo(() => {
+    const map = new Map<number, MonitorGroup>();
+    groups.forEach((g) => map.set(g.id, g));
+    return map;
+  }, [groups]);
 
   const hasUngrouped = useMemo(
-    () => monitors.some((m) => !m.group_name?.trim()),
+    () => monitors.some((m) => !m.group_id),
     [monitors]
   );
 
@@ -88,47 +85,62 @@ export function DashboardPage() {
         const ssl = getSSLStatus(m.check_ssl, m.ssl_days_left, m.ssl_warning_days);
         if (ssl !== "warning" && ssl !== "expired") return false;
       }
-      if (groupFilter === "__ungrouped__" && m.group_name?.trim()) return false;
+      if (groupFilter === "__ungrouped__" && m.group_id) return false;
       if (
         groupFilter !== "__all__" &&
         groupFilter !== "__ungrouped__" &&
-        (m.group_name?.trim() || "") !== groupFilter
+        String(m.group_id ?? "") !== groupFilter
       ) {
         return false;
       }
       if (!q) return true;
+      const gName = m.group?.name || m.group_name || "";
       return (
         m.name.toLowerCase().includes(q) ||
         m.url.toLowerCase().includes(q) ||
-        (m.group_name || "").toLowerCase().includes(q)
+        gName.toLowerCase().includes(q)
       );
     });
   }, [monitors, search, statusFilter, groupFilter]);
 
   const groupedMonitors = useMemo(() => {
-    const map = new Map<string, Monitor[]>();
+    const map = new Map<string, { group: MonitorGroup | null; items: Monitor[] }>();
     filteredMonitors.forEach((m) => {
-      const key = m.group_name?.trim() || "";
-      const list = map.get(key) ?? [];
-      list.push(m);
-      map.set(key, list);
+      const grp = m.group_id ? groupById.get(m.group_id) ?? m.group ?? null : null;
+      const key = grp ? String(grp.id) : "__ungrouped__";
+      const entry = map.get(key) ?? { group: grp, items: [] };
+      entry.items.push(m);
+      map.set(key, entry);
     });
-    return Array.from(map.entries()).sort(([a], [b]) => {
-      if (!a) return 1;
-      if (!b) return -1;
-      return a.localeCompare(b);
+    return Array.from(map.entries()).sort(([, a], [, b]) => {
+      if (!a.group) return 1;
+      if (!b.group) return -1;
+      const orderDiff = (a.group.sort_order ?? 0) - (b.group.sort_order ?? 0);
+      if (orderDiff !== 0) return orderDiff;
+      return a.group.name.localeCompare(b.group.name);
     });
-  }, [filteredMonitors]);
+  }, [filteredMonitors, groupById]);
 
-  const showGroupHeaders = existingGroups.length > 0 && groupFilter === "__all__";
+  const showGroupHeaders = groups.length > 0 && groupFilter === "__all__";
 
-  const handleSaveMonitor = async (values: MonitorFormValues) => {
-    if (editingMonitor) {
-      await api.updateMonitor(editingMonitor.id, values);
+  const toggleGroupCollapse = (key: string) => {
+    setExpandedGroups((prev) => ({ ...prev, [key]: !prev[key] }));
+  };
+
+  const allCollapsed =
+    groupedMonitors.length > 0 &&
+    groupedMonitors.every(([key]) => !expandedGroups[key]);
+
+  const toggleAllGroups = () => {
+    if (allCollapsed) {
+      const next: Record<string, boolean> = {};
+      groupedMonitors.forEach(([key]) => {
+        next[key] = true;
+      });
+      setExpandedGroups(next);
     } else {
-      await api.createMonitor(values);
+      setExpandedGroups({});
     }
-    await loadData(true);
   };
 
   const handleCheckNow = async (id: number) => {
@@ -139,19 +151,6 @@ export function DashboardPage() {
     } finally {
       setCheckingId(null);
     }
-  };
-
-  const handleToggle = async (id: number) => {
-    await api.toggleMonitor(id);
-    await loadData(true);
-  };
-
-  const handleDelete = async (m: Monitor) => {
-    if (!window.confirm(t("dashboard.confirmDelete", { name: m.name }))) {
-      return;
-    }
-    await api.deleteMonitor(m.id);
-    await loadData(true);
   };
 
   return (
@@ -168,15 +167,11 @@ export function DashboardPage() {
             <RefreshCw className={`h-4 w-4 ${refreshing ? "animate-spin" : ""}`} />
             {t("common.refresh")}
           </Button>
-          <Button
-            size="sm"
-            onClick={() => {
-              setEditingMonitor(null);
-              setDialogOpen(true);
-            }}
-          >
-            <Plus className="h-4 w-4" />
-            {t("dashboard.addWebsite")}
+          <Button size="sm" asChild>
+            <Link to="/manage">
+              <Layers className="h-4 w-4" />
+              {t("nav.manage")}
+            </Link>
           </Button>
         </div>
       </div>
@@ -290,8 +285,8 @@ export function DashboardPage() {
             <p
               className={`mt-1 text-xs truncate font-medium ${
                 summary?.ssl_expiring_soon_count
-                  ? "text-amber-500 dark:text-amber-400"
-                  : "text-emerald-600 dark:text-emerald-400"
+                  ? "text-amber-600 dark:text-amber-400"
+                  : "text-sky-600 dark:text-sky-400"
               }`}
             >
               {summary?.ssl_expiring_soon_count
@@ -315,7 +310,7 @@ export function DashboardPage() {
             />
           </div>
 
-          {existingGroups.length > 0 && (
+          {groups.length > 0 && (
             <div className="relative sm:w-48 shrink-0">
               <Folder className="pointer-events-none absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
               <select
@@ -325,9 +320,9 @@ export function DashboardPage() {
                 className="flex h-10 w-full rounded-lg border border-input bg-background pl-9 pr-3 py-1.5 text-sm shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               >
                 <option value="__all__">{t("dashboard.allGroups")}</option>
-                {existingGroups.map((g) => (
-                  <option key={g} value={g}>
-                    {g}
+                {groups.map((g) => (
+                  <option key={g.id} value={String(g.id)}>
+                    {g.name}
                   </option>
                 ))}
                 {hasUngrouped && (
@@ -377,37 +372,79 @@ export function DashboardPage() {
                 : t("dashboard.emptyNoMatch")}
             </p>
             {monitors.length === 0 && (
-              <Button
-                size="sm"
-                onClick={() => {
-                  setEditingMonitor(null);
-                  setDialogOpen(true);
-                }}
-              >
-                <Plus className="h-4 w-4" />
-                {t("dashboard.addFirstWebsite")}
+              <Button size="sm" asChild>
+                <Link to="/manage">
+                  <Plus className="h-4 w-4" />
+                  {t("dashboard.addFirstWebsite")}
+                </Link>
               </Button>
             )}
           </CardContent>
         </Card>
       ) : (
-        <div className="space-y-5">
-          {groupedMonitors.map(([groupKey, groupItems]) => (
-            <div key={groupKey || "__ungrouped__"} className="space-y-3">
-              {showGroupHeaders && (
-                <div className="flex items-center gap-2 px-1">
-                  <Folder className="h-4 w-4 text-primary shrink-0" />
-                  <h2 className="text-sm font-semibold tracking-tight">
-                    {groupKey || t("dashboard.ungrouped")}
-                  </h2>
-                  <span className="rounded-full bg-secondary px-2 py-0.5 text-xs font-medium text-muted-foreground">
-                    {groupItems.length}
-                  </span>
-                </div>
-              )}
+        <div className="space-y-4">
+          {showGroupHeaders && groupedMonitors.length > 0 && (
+            <div className="flex justify-end">
+              <Button variant="ghost" size="sm" onClick={toggleAllGroups} className="text-xs text-muted-foreground">
+                <ChevronDown
+                  className={`h-4 w-4 transition-transform duration-200 ${
+                    allCollapsed ? "-rotate-90" : "rotate-0"
+                  }`}
+                />
+                {allCollapsed ? t("dashboard.expandAll") : t("dashboard.collapseAll")}
+              </Button>
+            </div>
+          )}
 
-              <div className="space-y-3">
-                {groupItems.map((m) => {
+          {groupedMonitors.map(([groupKey, { group, items: groupItems }]) => {
+            const isCollapsed = showGroupHeaders && !expandedGroups[groupKey];
+            const upInGroup = groupItems.filter((m) => m.is_active && m.current_status === "up").length;
+            const downInGroup = groupItems.filter((m) => m.is_active && m.current_status === "down").length;
+
+            return (
+              <div key={groupKey} className="space-y-3">
+                {showGroupHeaders && (
+                  <button
+                    type="button"
+                    onClick={() => toggleGroupCollapse(groupKey)}
+                    aria-expanded={!isCollapsed}
+                    className="flex w-full items-center justify-between gap-3 rounded-xl border bg-card/70 px-4 py-2.5 text-left transition-colors hover:bg-accent/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  >
+                    <div className="flex items-center gap-2.5 min-w-0">
+                      <ChevronDown
+                        className={`h-4 w-4 text-muted-foreground shrink-0 transition-transform duration-200 ${
+                          isCollapsed ? "-rotate-90" : "rotate-0"
+                        }`}
+                      />
+                      <Folder
+                        className={`h-4 w-4 shrink-0 ${
+                          group ? "text-primary" : "text-muted-foreground"
+                        }`}
+                      />
+                      <h2 className="text-sm font-semibold tracking-tight truncate">
+                        {group ? group.name : t("dashboard.ungrouped")}
+                      </h2>
+                      <span className="rounded-full bg-secondary px-2 py-0.5 text-xs font-medium text-muted-foreground shrink-0">
+                        {groupItems.length}
+                      </span>
+                    </div>
+
+                    <div className="flex items-center gap-2 text-xs shrink-0">
+                      <span className="font-medium text-emerald-600 dark:text-emerald-400">
+                        {upInGroup} UP
+                      </span>
+                      {downInGroup > 0 && (
+                        <span className="font-medium text-red-500 dark:text-red-400">
+                          {downInGroup} DOWN
+                        </span>
+                      )}
+                    </div>
+                  </button>
+                )}
+
+                {!isCollapsed && (
+                  <div className="space-y-3">
+                    {groupItems.map((m) => {
                   const statusBadge = !m.is_active ? (
                     <Badge variant="secondary">{t("common.paused")}</Badge>
                   ) : m.current_status === "up" ? (
@@ -442,15 +479,15 @@ export function DashboardPage() {
                             )}
                             {sslStatus !== "none" && (
                               <Badge
-                                variant={
-                                  sslStatus === "expired"
-                                    ? "destructive"
-                                    : sslStatus === "warning"
-                                    ? "warning"
-                                    : "success"
-                                }
+                                variant="outline"
                                 title={t("dashboard.sslWarningTooltip", { days: warnDays })}
-                                className="text-[11px] px-2 py-0.5"
+                                className={`text-[11px] px-2 py-0.5 bg-transparent ${
+                                  sslStatus === "expired"
+                                    ? "border-red-500/70 text-red-600 dark:text-red-400"
+                                    : sslStatus === "warning"
+                                    ? "border-amber-500/70 text-amber-600 dark:text-amber-400"
+                                    : "border-sky-500/70 text-sky-600 dark:text-sky-400"
+                                }`}
                               >
                                 <Lock className="h-3 w-3" />
                                 {sslStatus === "expired"
@@ -527,53 +564,19 @@ export function DashboardPage() {
                                 className={`h-4 w-4 ${checkingId === m.id ? "animate-spin" : ""}`}
                               />
                             </Button>
-                            <Button
-                              variant="outline"
-                              size="icon"
-                              title={m.is_active ? t("dashboard.actionPause") : t("dashboard.actionResume")}
-                              onClick={() => handleToggle(m.id)}
-                            >
-                              {m.is_active ? <Pause className="h-4 w-4" /> : <Play className="h-4 w-4" />}
-                            </Button>
-                            <Button
-                              variant="outline"
-                              size="icon"
-                              title={t("dashboard.actionEdit")}
-                              onClick={() => {
-                                setEditingMonitor(m);
-                                setDialogOpen(true);
-                              }}
-                            >
-                              <Pencil className="h-4 w-4" />
-                            </Button>
-                            <Button
-                              variant="outline"
-                              size="icon"
-                              title={t("dashboard.actionDelete")}
-                              className="text-red-400 hover:text-red-300"
-                              onClick={() => handleDelete(m)}
-                            >
-                              <Trash2 className="h-4 w-4" />
-                            </Button>
                           </div>
                         </div>
                       </CardContent>
                     </Card>
                   );
                 })}
+                  </div>
+                )}
               </div>
-            </div>
-          ))}
+            );
+          })}
         </div>
       )}
-
-      <MonitorDialog
-        open={dialogOpen}
-        onOpenChange={setDialogOpen}
-        initial={editingMonitor}
-        existingGroups={existingGroups}
-        onSubmit={handleSaveMonitor}
-      />
     </div>
   );
 }
